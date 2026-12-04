@@ -2472,7 +2472,25 @@ IF race_flag_triathalon > 6
 									out_of_car_flag_triathalon = 1
 								ENDIF
 
-								GOSUB triathalon_out_of_car_or_in
+								seconds = out_of_car_timer - game_timer
+								seconds /= 1000
+								IF seconds < 1
+									seconds = 0
+								ENDIF
+								IF out_of_car_timer < game_timer
+									PRINT_NOW RACES25 5000 1//~r~You have been disqualified for leaving your car.
+									GOTO mission_triathalon_failed
+									RETURN
+								ENDIF
+
+								ADD_NEXT_MESSAGE_TO_PREVIOUS_BRIEFS FALSE
+
+								IF seconds = 1
+									$race_text_to_use = &RACE_49	//You have ~1~ second to return to your car.
+								ELSE
+									$race_text_to_use = &RACES48	//You have ~1~ seconds to return to your car.
+								ENDIF
+									PRINT_WITH_NUMBER_NOW $race_text_to_use seconds 200 1
 
 						  /*		IF cpcounter_triathalon[a] = total_checkpoints_triathalon_triathalon
 									IF triathalonr[a] = scplayer
@@ -2511,7 +2529,25 @@ IF race_flag_triathalon > 6
 									out_of_car_flag_triathalon = 1
 								ENDIF
 
-								GOSUB triathalon_out_of_car_or_in
+								seconds = out_of_car_timer - game_timer
+								seconds /= 1000
+								IF seconds < 1
+									seconds = 0
+								ENDIF
+								IF out_of_car_timer < game_timer
+									PRINT_NOW RACES25 5000 1//~r~You have been disqualified for leaving your car.
+									GOTO mission_triathalon_failed
+									RETURN
+								ENDIF
+
+								ADD_NEXT_MESSAGE_TO_PREVIOUS_BRIEFS FALSE
+
+								IF seconds = 1
+									$race_text_to_use = &RACE_49	//You have ~1~ second to return to your car.
+								ELSE
+									$race_text_to_use = &RACES48	//You have ~1~ seconds to return to your car.
+								ENDIF
+									PRINT_WITH_NUMBER_NOW $race_text_to_use seconds 200 1
 
 							ELSE
 								$race_text_to_use = &RACES48
@@ -2654,28 +2690,6 @@ IF race_flag_triathalon > 6
 ENDIF
 
 GOTO mission_triathalon_loop
-
-triathalon_out_of_car_or_in:
-								seconds = out_of_car_timer - game_timer
-								seconds /= 1000
-								IF seconds < 1
-									seconds = 0
-								ENDIF
-								IF out_of_car_timer < game_timer
-									PRINT_NOW RACES25 5000 1//~r~You have been disqualified for leaving your car.
-									GOTO mission_triathalon_failed
-									RETURN
-								ENDIF
-
-								ADD_NEXT_MESSAGE_TO_PREVIOUS_BRIEFS FALSE
-
-								IF seconds = 1
-									$race_text_to_use = &RACE_49	//You have ~1~ second to return to your car.
-								ELSE
-									$race_text_to_use = &RACES48	//You have ~1~ seconds to return to your car.
-								ENDIF
-									PRINT_WITH_NUMBER_NOW $race_text_to_use seconds 200 1
-RETURN
 
 triathalon_text:
 
