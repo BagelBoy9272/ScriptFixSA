@@ -56,6 +56,7 @@ LVAR_INT des1_starter_ped
 				    
 //blips
 LVAR_INT des1_route_blip
+LVAR_INT des1_extra_blip // FIXEDGROVE
 
 //flags
 
@@ -853,7 +854,12 @@ IF NOT IS_CAR_DEAD des1_player_car
 	FREEZE_CAR_POSITION des1_player_car FALSE
 	DELETE_CHAR des1_starter_ped
 	ADD_BLIP_FOR_CAR des1_player_car des1_route_blip
-	SET_BLIP_AS_FRIENDLY des1_route_blip TRUE 
+	SET_BLIP_AS_FRIENDLY des1_route_blip TRUE
+	// FIXEDGROVE: START -  added blip for checkpoint ahead
+	ADD_BLIP_FOR_COORD -719.5559 980.5707 11.1371  des1_extra_blip
+	SET_COORD_BLIP_APPEARANCE   des1_extra_blip COORD_BLIP_APPEARANCE_ENEMY
+	CHANGE_BLIP_SCALE des1_extra_blip 1
+	// FIXEDGROVE: END
 ENDIF
 
 SET_CHAR_COORDINATES scplayer -697.7833 961.7714 11.2955 
@@ -881,8 +887,16 @@ IF des1_mission_progression = 0
 		   
 		   CLEAR_PRINTS		   
 		   REMOVE_BLIP des1_route_blip		   
+		   REMOVE_BLIP des1_extra_blip // FIXEDGROVE
 		   ADD_BLIP_FOR_COORD -719.5559 980.5707 11.1371  des1_route_blip
 		   SET_COORD_BLIP_APPEARANCE   des1_route_blip COORD_BLIP_APPEARANCE_ENEMY		   
+
+		   // FIXEDGROVE: START - added blip for checkpoint ahead
+		   ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index]  des1_extra_blip
+		   SET_COORD_BLIP_APPEARANCE   des1_extra_blip COORD_BLIP_APPEARANCE_ENEMY
+		   CHANGE_BLIP_SCALE des1_extra_blip 1
+		   // FIXEDGROVE: END
+
 		   CREATE_CHECKPOINT CHECKPOINT_TUBE -719.5559 980.5707 11.1371  des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] 6.0 des1_checkpoint				
 		   PRINT (DES1_58) 5000 1//~Get to the first check-point.~PRINT (DES1_44) 1000 1//~s~ Get to the next check-point.			 	  
 		   
@@ -924,9 +938,17 @@ IF des1_mission_progression = 1
 			   CLEAR_PRINTS 
 			   PRINT (DES1_58) 5000 1//~Get to the first check-point.~PRINT (DES1_44) 1000 1//~s~ Get to the next check-point.			 	  
 			   REMOVE_BLIP des1_route_blip			   
+			   REMOVE_BLIP des1_extra_blip // FIXEDGROVE
 			   ADD_BLIP_FOR_COORD -719.5559 980.5707 11.1371  des1_route_blip
 			   CREATE_CHECKPOINT CHECKPOINT_TUBE -719.5559 980.5707 11.1371   des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] 6.0 des1_checkpoint							   
 			   SET_COORD_BLIP_APPEARANCE   des1_route_blip COORD_BLIP_APPEARANCE_ENEMY			   			   
+
+			   // FIXEDGROVE: START - added blip for checkpoint ahead
+			   ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index]  des1_extra_blip
+			   SET_COORD_BLIP_APPEARANCE   des1_extra_blip COORD_BLIP_APPEARANCE_ENEMY		   
+			   CHANGE_BLIP_SCALE des1_extra_blip 1
+			   // FIXEDGROVE: END
+
 			   GET_CONTROLLER_MODE des1_controller_mode
 			   IF des1_controller_mode < 2
 					PRINT_HELP_FOREVER DES1_59
@@ -944,12 +966,20 @@ IF des1_mission_progression = 1
 				CLEAR_PRINTS
 				ADD_ONE_OFF_SOUND -719.5559 980.5707 11.1371 SOUND_PART_MISSION_COMPLETE
 				REMOVE_BLIP des1_route_blip								
+				REMOVE_BLIP des1_extra_blip // FIXEDGROVE
 				DELETE_CHECKPOINT des1_checkpoint												
 				GET_GAME_TIMER des1_timer_start
 				des1_temp_index = 1
 				CREATE_CHECKPOINT CHECKPOINT_TUBE des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index]  des1_ROUTE_x[des1_temp_index] des1_ROUTE_y[des1_temp_index] des1_ROUTE_z[des1_temp_index] 6.0 des1_checkpoint				
 				ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] des1_route_blip 				
 				SET_COORD_BLIP_APPEARANCE   des1_route_blip COORD_BLIP_APPEARANCE_ENEMY								
+
+				// FIXEDGROVE: START - added blip for checkpoint ahead
+				ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_temp_index] des1_ROUTE_y[des1_temp_index] des1_ROUTE_z[des1_temp_index]  des1_extra_blip
+				SET_COORD_BLIP_APPEARANCE   des1_extra_blip COORD_BLIP_APPEARANCE_ENEMY
+				CHANGE_BLIP_SCALE des1_extra_blip 1
+				// FIXEDGROVE: END
+
 				des1_player_in_car = 1																
 				des1_mission_progression = 2							 			 	 
 			 ENDIF
@@ -958,11 +988,13 @@ IF des1_mission_progression = 1
 			 // IF PLAYER IS NOT IN A CAR REMOVE THE CHECKPOINT AND ITS BLIP, ADD BLIP FOR TRUCK AND PRINT MESSAGE \\ 
 			 
 			 IF des1_car_blip_vis = 1
-		   		REMOVE_BLIP des1_route_blip				
-				//REMOVE_BLIP des1_next_checkpoint_blip 
+		   		IF DOES_BLIP_EXIST des1_route_blip
+		   			CHANGE_BLIP_SCALE des1_route_blip 1
+		   		ENDIF
+				REMOVE_BLIP des1_extra_blip 
 				DELETE_CHECKPOINT des1_checkpoint				
-				ADD_BLIP_FOR_CAR des1_player_car des1_route_blip
-				SET_BLIP_AS_FRIENDLY des1_route_blip TRUE 				
+				ADD_BLIP_FOR_CAR des1_player_car des1_extra_blip
+				SET_BLIP_AS_FRIENDLY des1_extra_blip TRUE 				
 		   		des1_car_blip_vis = 0
 			 	CLEAR_HELP
 			 	CLEAR_PRINTS
@@ -1059,9 +1091,12 @@ IF des1_mission_progression = 2
 				IF des1_player_in_car = 1			
 					// IF PLAYER OUT OF TRUCK STUFF NOT DONE BEFORE ADD A BLIP FOR THE TRUCK AND START THE OUT OF TRUCK TIMER \\
 					DELETE_CHECKPOINT des1_checkpoint					
-					REMOVE_BLIP des1_route_blip					
-					ADD_BLIP_FOR_CAR des1_player_car des1_route_blip					
-					SET_BLIP_AS_FRIENDLY des1_route_blip TRUE
+					REMOVE_BLIP des1_extra_blip // FIXEDGROVE
+			   		IF DOES_BLIP_EXIST des1_route_blip
+			   			CHANGE_BLIP_SCALE des1_route_blip 1
+			   		ENDIF
+					ADD_BLIP_FOR_CAR des1_player_car des1_extra_blip					
+					SET_BLIP_AS_FRIENDLY des1_extra_blip TRUE
 					GET_GAME_TIMER des1_out_of_car_start
 					des1_player_in_car = 0					
 				ELSE					
@@ -1090,10 +1125,17 @@ IF des1_mission_progression = 2
 				IF des1_player_in_car = 0					
 					// IF NOT DONE BEFORE AND PLAYER INSIDE TRUCK REMOVE TRUCK BLIP AND ADD CHECKPOINTS \\
 					REMOVE_BLIP des1_route_blip
+					REMOVE_BLIP des1_extra_blip // FIXEDGROVE
 					CLEAR_PRINTS					
 					PRINT (DES1_44) 4000 1// ~s~ Get to the next check-point.										
 					IF des1_temp_index <= des1_route_length
 						CREATE_CHECKPOINT CHECKPOINT_TUBE des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index]  des1_ROUTE_x[des1_temp_index] des1_ROUTE_y[des1_temp_index] des1_ROUTE_z[des1_temp_index] 6.0 des1_checkpoint
+
+						// FIXEDGROVE: START - added blip for checkpoint ahead
+						ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_temp_index] des1_ROUTE_y[des1_temp_index] des1_ROUTE_z[des1_temp_index]  des1_extra_blip
+						SET_COORD_BLIP_APPEARANCE   des1_extra_blip COORD_BLIP_APPEARANCE_ENEMY
+						CHANGE_BLIP_SCALE des1_extra_blip 1
+						// FIXEDGROVE: END
 					ELSE
 						CREATE_CHECKPOINT CHECKPOINT_ENDTUBE des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] des1_ROUTE_x[des1_route_length] des1_ROUTE_y[des1_route_length] des1_ROUTE_z[des1_route_length]   6.0 des1_checkpoint
 					ENDIF
@@ -1129,6 +1171,7 @@ IF des1_mission_progression = 2
 					ADD_ONE_OFF_SOUND des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] SOUND_PART_MISSION_COMPLETE
 					DELETE_CHECKPOINT des1_checkpoint				   
 					REMOVE_BLIP des1_route_blip
+					REMOVE_BLIP des1_extra_blip // FIXEDGROVE
 																									
 					des1_player_index ++
 					des1_temp_index = des1_player_index + 1
@@ -1139,14 +1182,18 @@ IF des1_mission_progression = 2
 
 					IF des1_temp_index <= des1_route_length
 						CREATE_CHECKPOINT CHECKPOINT_TUBE des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index]  des1_ROUTE_x[des1_temp_index] des1_ROUTE_y[des1_temp_index] des1_ROUTE_z[des1_temp_index] 6.0 des1_checkpoint						
-						ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] des1_route_blip							
-						SET_COORD_BLIP_APPEARANCE   des1_route_blip COORD_BLIP_APPEARANCE_ENEMY						
+
+						// FIXEDGROVE: START - added blip for checkpoint ahead
+						ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_temp_index] des1_ROUTE_y[des1_temp_index] des1_ROUTE_z[des1_temp_index]  des1_extra_blip
+						SET_COORD_BLIP_APPEARANCE   des1_extra_blip COORD_BLIP_APPEARANCE_ENEMY
+						CHANGE_BLIP_SCALE des1_extra_blip 1
+						// FIXEDGROVE: END
 					ELSE
 						// HEADING TO LAST CHECKPOINT SO DISPLAY THE CHECKERED FLAG ONE \\
 						CREATE_CHECKPOINT CHECKPOINT_ENDTUBE des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] des1_ROUTE_x[des1_route_length] des1_ROUTE_y[des1_route_length] des1_ROUTE_z[des1_route_length]   6.0 des1_checkpoint
+					ENDIF
 						ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] des1_route_blip
 						SET_COORD_BLIP_APPEARANCE   des1_route_blip COORD_BLIP_APPEARANCE_ENEMY
-					ENDIF
 					
 					IF NOT IS_CAR_DEAD des1_player_car
 						// GIVE THE TRUCK SOME MORE HEALTH WHEN IT PASSES THROUGH A CHECKPOINT \\
@@ -1163,6 +1210,7 @@ IF des1_mission_progression = 2
 				   // PLAYER HAS REACHED THE LAST CHECK-POINT \\
 				   DELETE_CHECKPOINT des1_checkpoint
 				   REMOVE_BLIP des1_route_blip
+				   REMOVE_BLIP des1_extra_blip // FIXEDGROVE
 				   GOSUB toreno1_end_cut_scene
 				   IF des1_player_ranking < 5
 				   		GOTO mission_toreno1_passed
@@ -1838,6 +1886,7 @@ MARK_CHAR_AS_NO_LONGER_NEEDED  des1_starter_ped
 				    
 //blips
 REMOVE_BLIP des1_route_blip 
+REMOVE_BLIP des1_extra_blip // FIXEDGROVE
 DELETE_CHECKPOINT des1_checkpoint
 
 // models
