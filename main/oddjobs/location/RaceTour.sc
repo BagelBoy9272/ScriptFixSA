@@ -5798,9 +5798,22 @@ interior_race = 7
 total_laps = 12
 total_racers = 12
 
-REPEAT 16 i
-racers_car_model[i] = HOTRINB
-ENDREPEAT
+racers_car_model[0] = HOTRINB
+racers_car_model[1] = HOTRINA
+racers_car_model[2] = HOTRING
+racers_car_model[3] = HOTRINB
+racers_car_model[4] = HOTRINA
+racers_car_model[5] = HOTRING
+racers_car_model[6] = HOTRINA
+racers_car_model[7] = HOTRING
+racers_car_model[8] = HOTRINB
+racers_car_model[9] = HOTRING
+racers_car_model[10] = HOTRINB
+racers_car_model[11] = HOTRINB
+racers_car_model[12] = HOTRING
+racers_car_model[13] = HOTRINA
+racers_car_model[14] = HOTRING
+racers_car_model[15] = HOTRINA
 break
 
 
