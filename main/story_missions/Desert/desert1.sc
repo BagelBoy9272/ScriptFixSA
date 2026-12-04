@@ -1327,191 +1327,34 @@ toreno1_end_cut_scene:
 	 	
 	// DISPLAY THE HIGH-SCORE TABLE RELATING TO PLAYERS POSITION
 					
+		IF IS_JAPANESE_VERSION
+			CREATE_MENU DES1_34 354.0 200.0 300.0 3 FALSE TRUE 0 des1_ranking_menu
+		ELSE
+			CREATE_MENU DES1_34 354.0 200.0 80.0 3 FALSE TRUE 0 des1_ranking_menu
+		ENDIF
+		SET_MENU_COLUMN des1_ranking_menu 0 DES1_52 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
+
 	SWITCH des1_player_ranking
 	CASE 0
-		IF IS_JAPANESE_VERSION
-			CREATE_MENU DES1_34 354.0 200.0 300.0 3 FALSE TRUE 0 des1_ranking_menu
-		ELSE
-			CREATE_MENU DES1_34 354.0 200.0 80.0 3 FALSE TRUE 0 des1_ranking_menu
-		ENDIF
-		SET_MENU_COLUMN des1_ranking_menu 0 DES1_52 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
 		SET_MENU_COLUMN des1_ranking_menu 1 DES1_53 DES1_50 $des1_board_name[0] $des1_board_name[1] $des1_board_name[2] $des1_board_name[3] DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		SET_MENU_COLUMN des1_ranking_menu 2 DES1_54 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		IF IS_JAPANESE_VERSION
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 0 20 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 1 150 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 2 80 
-		ENDIF
-		des1_counter = 0
-		WHILE des1_counter < 5
-			des1_temp_int = des1_counter
-			des1_temp_int += 1
-			SET_MENU_ITEM_WITH_NUMBER des1_ranking_menu 0 des1_counter DES1_51 des1_temp_int
-			des1_counter += 1
-		ENDWHILE
-		des1_temp_counter = 0
-		des1_counter = 0
-
-		WHILE des1_counter < 5
-			IF des1_counter = 0
-				des1_minutes = des1_total_time / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_total_time - des1_temp_int
-			ELSE
-				des1_minutes = des1_board_time[des1_temp_counter] / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_board_time[des1_temp_counter] - des1_temp_int
-				ACTIVATE_MENU_ITEM des1_ranking_menu des1_counter FALSE
-				des1_temp_counter += 1
-			ENDIF
-			IF des1_seconds < 10
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_66 des1_minutes des1_seconds
-			ELSE
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_65 des1_minutes des1_seconds
-			ENDIF
-			des1_counter += 1
-		ENDWHILE
 		BREAK
 	CASE 1
-		IF IS_JAPANESE_VERSION
-			CREATE_MENU DES1_34 354.0 200.0 300.0 3 FALSE TRUE 0 des1_ranking_menu
-		ELSE
-			CREATE_MENU DES1_34 354.0 200.0 80.0 3 FALSE TRUE 0 des1_ranking_menu
-		ENDIF
-		SET_MENU_COLUMN des1_ranking_menu 0 DES1_52 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
 		SET_MENU_COLUMN des1_ranking_menu 1 DES1_53 $des1_board_name[0] DES1_50 $des1_board_name[1] $des1_board_name[2] $des1_board_name[3] DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		SET_MENU_COLUMN des1_ranking_menu 2 DES1_54 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		IF IS_JAPANESE_VERSION
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 0 20 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 1 150 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 2 80 
-		ENDIF
-		des1_counter = 0
-		WHILE des1_counter < 5
-			des1_temp_int = des1_counter
-			des1_temp_int += 1
-			SET_MENU_ITEM_WITH_NUMBER des1_ranking_menu 0 des1_counter DES1_51 des1_temp_int
-			des1_counter += 1
-		ENDWHILE
-		des1_counter = 0
-		des1_temp_counter = 0
-
-		WHILE des1_counter < 5
-			IF des1_counter = 1
-				des1_minutes = des1_total_time / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_total_time - des1_temp_int
-			ELSE
-				des1_minutes = des1_board_time[des1_temp_counter] / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_board_time[des1_temp_counter] - des1_temp_int
-				ACTIVATE_MENU_ITEM des1_ranking_menu des1_counter FALSE
-				des1_temp_counter += 1
-			ENDIF
-			IF des1_seconds < 10
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_66 des1_minutes des1_seconds
-			ELSE
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_65 des1_minutes des1_seconds
-			ENDIF
-			des1_counter += 1
-		ENDWHILE
 		BREAK
 	CASE 2
-		IF IS_JAPANESE_VERSION
-			CREATE_MENU DES1_34 354.0 200.0 300.0 3 FALSE TRUE 0 des1_ranking_menu
-		ELSE
-			CREATE_MENU DES1_34 354.0 200.0 80.0 3 FALSE TRUE 0 des1_ranking_menu
-		ENDIF
-		SET_MENU_COLUMN des1_ranking_menu 0 DES1_52 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
 		SET_MENU_COLUMN des1_ranking_menu 1 DES1_53 $des1_board_name[0] $des1_board_name[1] DES1_50 $des1_board_name[2] $des1_board_name[3] DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		SET_MENU_COLUMN des1_ranking_menu 2 DES1_54 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		IF IS_JAPANESE_VERSION
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 0 20 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 1 150 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 2 80 
-		ENDIF
-		des1_counter = 0
-		WHILE des1_counter < 5
-			des1_temp_int = des1_counter
-			des1_temp_int += 1
-			SET_MENU_ITEM_WITH_NUMBER des1_ranking_menu 0 des1_counter DES1_51 des1_temp_int
-			des1_counter += 1
-		ENDWHILE
-		des1_temp_counter = 0
-		des1_counter = 0
-
-		WHILE des1_counter < 5
-			IF des1_counter = 2
-				des1_minutes = des1_total_time / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_total_time - des1_temp_int
-			ELSE
-				des1_minutes = des1_board_time[des1_temp_counter] / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_board_time[des1_temp_counter] - des1_temp_int
-				ACTIVATE_MENU_ITEM des1_ranking_menu des1_counter FALSE
-				des1_temp_counter += 1
-			ENDIF
-			IF des1_seconds < 10
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_66 des1_minutes des1_seconds
-			ELSE
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_65 des1_minutes des1_seconds
-			ENDIF
-			des1_counter += 1
-		ENDWHILE
 		BREAK
 	CASE 3
-		IF IS_JAPANESE_VERSION
-			CREATE_MENU DES1_34 354.0 200.0 300.0 3 FALSE TRUE 0 des1_ranking_menu
-		ELSE
-			CREATE_MENU DES1_34 354.0 200.0 80.0 3 FALSE TRUE 0 des1_ranking_menu
-		ENDIF
-		SET_MENU_COLUMN des1_ranking_menu 0 DES1_52 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
 		SET_MENU_COLUMN des1_ranking_menu 1 DES1_53 $des1_board_name[0] $des1_board_name[1] $des1_board_name[2] DES1_50 $des1_board_name[3] DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		SET_MENU_COLUMN des1_ranking_menu 2 DES1_54 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		IF IS_JAPANESE_VERSION
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 0 20 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 1 150 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 2 80 
-		ENDIF
-		des1_counter = 0
-		WHILE des1_counter < 5
-			des1_temp_int = des1_counter
-			des1_temp_int += 1
-			SET_MENU_ITEM_WITH_NUMBER des1_ranking_menu 0 des1_counter DES1_51 des1_temp_int
-			des1_counter += 1
-		ENDWHILE
-		des1_counter = 0
-		des1_temp_counter = 0
-
-		WHILE des1_counter < 5
-			IF des1_counter = 3
-				des1_minutes = des1_total_time / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_total_time - des1_temp_int
-			ELSE
-				des1_minutes = des1_board_time[des1_temp_counter] / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_board_time[des1_temp_counter] - des1_temp_int
-				ACTIVATE_MENU_ITEM des1_ranking_menu des1_counter FALSE
-				des1_temp_counter += 1
-			ENDIF
-			IF des1_seconds < 10
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_66 des1_minutes des1_seconds
-			ELSE
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_65 des1_minutes des1_seconds
-			ENDIF
-			des1_counter += 1
-		ENDWHILE
 		BREAK
 	CASE 4
-		IF IS_JAPANESE_VERSION
-			CREATE_MENU DES1_34 354.0 200.0 300.0 3 FALSE TRUE 0 des1_ranking_menu
-		ELSE
-			CREATE_MENU DES1_34 354.0 200.0 80.0 3 FALSE TRUE 0 des1_ranking_menu
-		ENDIF
-		SET_MENU_COLUMN des1_ranking_menu 0 DES1_52 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
 		SET_MENU_COLUMN des1_ranking_menu 1 DES1_53 $des1_board_name[0] $des1_board_name[1] $des1_board_name[2] $des1_board_name[3] DES1_50 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
+		BREAK
+	DEFAULT
+		SET_MENU_COLUMN des1_ranking_menu 1 DES1_53 $des1_board_name[0] $des1_board_name[1] $des1_board_name[2] $des1_board_name[3] $des1_board_name[4] DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
+		BREAK
+	ENDSWITCH
+
 		SET_MENU_COLUMN des1_ranking_menu 2 DES1_54 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
 		IF IS_JAPANESE_VERSION
 			SET_MENU_COLUMN_WIDTH des1_ranking_menu 0 20 
@@ -1519,17 +1362,13 @@ toreno1_end_cut_scene:
 			SET_MENU_COLUMN_WIDTH des1_ranking_menu 2 80 
 		ENDIF
 		des1_counter = 0
+		des1_temp_counter = 0
 		WHILE des1_counter < 5
 			des1_temp_int = des1_counter
 			des1_temp_int += 1
 			SET_MENU_ITEM_WITH_NUMBER des1_ranking_menu 0 des1_counter DES1_51 des1_temp_int
-			des1_counter += 1
-		ENDWHILE
-		des1_counter = 0
-		des1_temp_counter = 0
 
-		WHILE des1_counter < 5
-			IF des1_counter = 4
+			IF des1_counter = des1_player_ranking
 				des1_minutes = des1_total_time / 60
 				des1_temp_int = des1_minutes * 60
 				des1_seconds = des1_total_time - des1_temp_int
@@ -1547,46 +1386,7 @@ toreno1_end_cut_scene:
 			ENDIF
 			des1_counter += 1
 		ENDWHILE
-		BREAK
-	DEFAULT
-		IF IS_JAPANESE_VERSION
-			CREATE_MENU DES1_34 354.0 200.0 300.0 3 FALSE TRUE 0 des1_ranking_menu
-		ELSE
-			CREATE_MENU DES1_34 354.0 200.0 80.0 3 FALSE TRUE 0 des1_ranking_menu
-		ENDIF
-		SET_MENU_COLUMN des1_ranking_menu 0 DES1_52 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		SET_MENU_COLUMN des1_ranking_menu 1 DES1_53 $des1_board_name[0] $des1_board_name[1] $des1_board_name[2] $des1_board_name[3] $des1_board_name[4] DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		SET_MENU_COLUMN des1_ranking_menu 2 DES1_54 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		IF IS_JAPANESE_VERSION
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 0 20 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 1 150 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 2 80 
-		ENDIF
-		des1_counter = 0
-		WHILE des1_counter < 5
-			des1_temp_int = des1_counter
-			des1_temp_int += 1
-			SET_MENU_ITEM_WITH_NUMBER des1_ranking_menu 0 des1_counter DES1_51 des1_temp_int
-			des1_counter += 1
-		ENDWHILE
-		des1_counter = 0
-		des1_temp_counter = 0
 
-		WHILE des1_counter < 5
-			des1_minutes = des1_board_time[des1_temp_counter] / 60
-			des1_temp_int = des1_minutes * 60
-			des1_seconds = des1_board_time[des1_temp_counter] - des1_temp_int
-			des1_temp_counter += 1
-			IF des1_seconds < 10
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_66 des1_minutes des1_seconds
-			ELSE
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_65 des1_minutes des1_seconds
-			ENDIF
-			des1_counter += 1
-		ENDWHILE
-		BREAK
-	ENDSWITCH
-	
 	WHILE IS_MESSAGE_BEING_DISPLAYED
 		WAIT 0
 	ENDWHILE
@@ -1812,14 +1612,14 @@ setup_text1_des1:
 RETURN
 
 add_first_blip_des1:
-		ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index]  des1_route_blip
-		SET_COORD_BLIP_APPEARANCE   des1_route_blip COORD_BLIP_APPEARANCE_ENEMY
+	ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index]  des1_route_blip
+	SET_COORD_BLIP_APPEARANCE   des1_route_blip COORD_BLIP_APPEARANCE_ENEMY
 RETURN
 
 add_second_blip_des1:
-		ADD_BLIP_FOR_COORD des1_ROUTE_x[i] des1_ROUTE_y[i] des1_ROUTE_z[i]  des1_extra_blip
-		SET_COORD_BLIP_APPEARANCE   des1_extra_blip COORD_BLIP_APPEARANCE_ENEMY
-		CHANGE_BLIP_SCALE des1_extra_blip 1
+	ADD_BLIP_FOR_COORD des1_ROUTE_x[i] des1_ROUTE_y[i] des1_ROUTE_z[i]  des1_extra_blip
+	SET_COORD_BLIP_APPEARANCE   des1_extra_blip COORD_BLIP_APPEARANCE_ENEMY
+	CHANGE_BLIP_SCALE des1_extra_blip 1
 RETURN
 
 /////////////////////////////////////////
