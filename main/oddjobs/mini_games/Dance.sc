@@ -1203,7 +1203,7 @@ Dance_Print_Input_Feedback:
  SWITCH iLastPrint
 		DEFAULT
 			GOSUB Dance_PrintInput1
-			iLastPrint = 2
+			iLastPrint = 1
 		BREAK
 
 		CASE 2
