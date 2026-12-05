@@ -1508,16 +1508,8 @@ case MAIN_RACE_LOOP_B
 								seconds = 0
 							ENDIF
 							IF out_of_car_timer < game_timer
-								PRINT_NOW RACES20 5000 1//~r~You have been disqualified for leaving your car.
-								if show_race_selection = false
-									PRINT_BIG M_FAIL 3000 1
-								endif
-								if show_race_selection = false
-									if race_selection = CESAR_RACE
-										failed_cesar_race = 1
-									endif
-								endif
-								RETURN
+								$race_text_to_use = &RACES20//~r~You have been disqualified for leaving your car.
+								GOTO race_disqualify_left_car
 							ENDIF
 								ADD_NEXT_MESSAGE_TO_PREVIOUS_BRIEFS	FALSE
 							if seconds = 1
@@ -1531,31 +1523,17 @@ case MAIN_RACE_LOOP_B
 							IF IS_CHAR_IN_ANY_CAR scplayer
 								STORE_CAR_CHAR_IS_IN_NO_SAVE scplayer stored_car
 								IF NOT stored_car =	racers_car[playaz]
-									PRINT_NOW RACES24 5000 1//~r~You have been disqualified for destroying your car.
-									if show_race_selection = false
-										PRINT_BIG M_FAIL 3000 1
-									endif
-									if show_race_selection = false
-										if race_selection = CESAR_RACE
-											failed_cesar_race = 1
-										endif
-									endif
-									RETURN
+									GOTO race_disqualify_destroyed_car
 								ENDIF
 							ELSE
-								PRINT_NOW RACES24 5000 1//~r~You have been disqualified for destroying your car.
-								if show_race_selection = false
-									PRINT_BIG M_FAIL 3000 1
-								endif
-								if show_race_selection = false
-									if race_selection = CESAR_RACE
-										failed_cesar_race = 1
-									endif
-								endif
-								RETURN
+								GOTO race_disqualify_destroyed_car
 							ENDIF
 						ELSE
-							PRINT_NOW RACES24 5000 1//~r~You have been disqualified for destroying your car.
+							race_disqualify_destroyed_car:
+							$race_text_to_use = &RACES24//~r~You have been disqualified for destroying your car.
+
+							race_disqualify_left_car:
+							PRINT_NOW $race_text_to_use 5000 1
 							if show_race_selection = false
 								PRINT_BIG M_FAIL 3000 1
 							endif
