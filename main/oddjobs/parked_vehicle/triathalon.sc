@@ -251,6 +251,7 @@ IF triathalon_selection = 2
 	GOTO triathalon2
 ENDIF
 
+/*
 IF triathalon_selection = 100000
 	racer_model_triathalon[0] = wmybe
 	racer_model_triathalon[1] = bmybe
@@ -289,7 +290,7 @@ IF triathalon_selection = 100000
 	WAIT 0 
 	WAIT 0 
 ENDIF
-
+*/
 
 /////////////////////////////////////////////
 
@@ -1445,10 +1446,15 @@ ENDWHILE
 
 //PRINT_NOW BIK1_1 5000 1 //"~g~Get a fast car and get to the starting grid."
 
-LVAR_INT	first_blip_triathalon //second_blip_triathalon
+LVAR_INT	first_blip_triathalon second_blip_triathalon // FIXEDGROVE: uncomment second_blip_triathalon
+LVAR_TEXT_LABEL race_text_to_use // FIXEDGROVE
+
+GOTO dont_make_the_blips_triathalon // FIXEDGROVE
 ADD_BLIP_FOR_COORD checkpoints_triathalon_x[0] checkpoints_triathalon_y[0] checkpoints_triathalon_z[0] first_blip_triathalon
-//ADD_BLIP_FOR_COORD checkpoints_triathalon_x[0] checkpoints_triathalon_y[0] checkpoints_triathalon_z[0] second_blip_triathalon
-//REMOVE_BLIP second_blip_triathalon
+ADD_BLIP_FOR_COORD checkpoints_triathalon_x[0] checkpoints_triathalon_y[0] checkpoints_triathalon_z[0] second_blip_triathalon // FIXEDGROVE: uncomment
+//REMOVE_BLIP second_blip_triathalon // FIXEDGROVE: comment
+dont_make_the_blips_triathalon: // FIXEDGROVE
+
 
 LVAR_INT race_flag_triathalon
 
@@ -1579,25 +1585,17 @@ IF race_flag_triathalon = 2
 
 		c = a / 2
 		c *= 2
+		e = a
 		IF c = a//IS a AN EVEN NUMBER?
 			x = 1.5
-			
-			e = a * 2
-			temp_float =# e
-			temp_float *= -1.0
-			y = temp_float
-
 		ELSE
 			x = -1.5
-			
-			e = a - 1
-			e *= 2
-			temp_float =# e
-			temp_float *= -1.0
-			y = temp_float
-
+			e -= 1
 		ENDIF
-
+			
+			e *= 2
+			y =# e
+			y *= -1.0
 
 		GET_OFFSET_FROM_CAR_IN_WORLD_COORDS stored_bike_triathalon x y z x y z
 		GET_CAR_HEADING	stored_bike_triathalon heading_triathalon
@@ -1631,23 +1629,17 @@ IF race_flag_triathalon = 2
 				IF flag_create_bike_and_make_opponent_get_on_it[a] = 0
 					c = a / 2
 					c *= 2
+					e = a
 					IF c = a//IS a AN EVEN NUMBER?
 						x = 3.5
-						e = a * 2
-						temp_float =# e
-						temp_float *= -1.0
-						y = temp_float
-
 					ELSE
 						x = -3.5
-						e = a - 1
-						e *= 2
-						temp_float =# e
-						temp_float *= -1.0
-						y = temp_float
-
+						e -= 1
 					ENDIF
 
+						e *= 2
+						y =# e
+						y *= -1.0
 
 					GET_OFFSET_FROM_CAR_IN_WORLD_COORDS stored_bike_triathalon2 x y z x y z
 					CREATE_CAR racers_car_model_triathalon[a] x y -100.00 racers_mtbike[a]
@@ -2399,15 +2391,7 @@ IF race_flag_triathalon > 6
 						IF NOT IS_CAR_DEAD racers_mtbike[playaz_triathalon]
 							IF NOT IS_CHAR_IN_CAR scplayer racers_mtbike[playaz_triathalon]
 								IF out_of_car_flag_triathalon = 0
-									DELETE_CHECKPOINT cp_marker_triathalon
-									REMOVE_BLIP	first_blip_triathalon 
-								   //	REMOVE_BLIP	second_blip_triathalon
-
-									IF NOT IS_CAR_DEAD racers_mtbike[playaz_triathalon]
-								  		ADD_BLIP_FOR_CAR racers_mtbike[playaz_triathalon] first_blip_triathalon
-										SET_BLIP_AS_FRIENDLY first_blip_triathalon TRUE
-									ENDIF
-									stored_checkpoint_when_not_on_bike = a
+									GOSUB tri_add_out_of_car_blip // FIXEDGROVE
 
 									racer_cp_y_triathalon[a] += 1000.0
 		  
@@ -2454,31 +2438,8 @@ IF race_flag_triathalon > 6
 								ENDIF
 					 
 							ELSE
-								IF out_of_car_flag_triathalon = 1
-									CLEAR_THIS_PRINT RACES50
-								   	REMOVE_BLIP	first_blip_triathalon
-									racer_cp_y_triathalon[a] -= 1000.0
-									c = 0
-									temp_int_triathalon = total_racers_mtbike - 1
-									ADD_BLIP_FOR_COORD racer_cp_x_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_y_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_z_triathalon[stored_checkpoint_when_not_on_bike] first_blip_triathalon
-									CHANGE_BLIP_COLOUR first_blip_triathalon RED
-									CHANGE_BLIP_DISPLAY first_blip_triathalon BLIP_ONLY
-									CHANGE_BLIP_SCALE first_blip_triathalon 3
-									IF cpcounter_triathalon[stored_checkpoint_when_not_on_bike] = total_checkpoints_triathalon_triathalon_minus_1
-								   	//	AND lap_cpcounter[a] = total_laps_minus_1
-										CREATE_CHECKPOINT CHECKPOINT_ENDTUBE racer_cp_x_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_y_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_z_triathalon[stored_checkpoint_when_not_on_bike] 0.0 0.0 0.0 6.0 cp_marker_triathalon
-									ELSE
-										temp_int_triathalon = cpcounter_triathalon[stored_checkpoint_when_not_on_bike]
-										++ temp_int_triathalon
-										
-										IF cpcounter_triathalon[stored_checkpoint_when_not_on_bike] = total_checkpoints_triathalon_triathalon_minus_1
-											temp_int_triathalon = 1
-										ENDIF
-
-										CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_y_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_z_triathalon[stored_checkpoint_when_not_on_bike] second_cp_triathalonx second_cp_triathalony second_cp_triathalonz 6.0 cp_marker_triathalon
-									ENDIF
-									out_of_car_flag_triathalon = 0
-								ENDIF
+								$race_text_to_use = &RACES50
+								GOSUB triathalon_create_checkpoint
 
 							ENDIF
 
@@ -2501,15 +2462,7 @@ IF race_flag_triathalon > 6
 							IF IS_CHAR_IN_ANY_CAR scplayer 
 								IF out_of_car_flag_triathalon = 0
 									STORE_CAR_CHAR_IS_IN scplayer racers_mtbike[playaz_triathalon]
-									DELETE_CHECKPOINT cp_marker_triathalon
-									REMOVE_BLIP	first_blip_triathalon 
-								  //	REMOVE_BLIP	second_blip_triathalon
-
-									IF NOT IS_CAR_DEAD racers_mtbike[playaz_triathalon]
-								  		ADD_BLIP_FOR_CAR racers_mtbike[playaz_triathalon] first_blip_triathalon
-										SET_BLIP_AS_FRIENDLY first_blip_triathalon TRUE
-									ENDIF
-									stored_checkpoint_when_not_on_bike = a
+									GOSUB tri_add_out_of_car_blip // FIXEDGROVE
 
 									racer_cp_y_triathalon[a] += 1000.0
 
@@ -2523,7 +2476,7 @@ IF race_flag_triathalon > 6
 									seconds = 0
 								ENDIF
 								IF out_of_car_timer < game_timer
-									PRINT_NOW RACES25 5000 1//~r~You have been disqualified .
+									PRINT_NOW RACES25 5000 1//~r~You have been disqualified for leaving your car.
 									GOTO mission_triathalon_failed
 									RETURN
 								ENDIF
@@ -2531,11 +2484,11 @@ IF race_flag_triathalon > 6
 								ADD_NEXT_MESSAGE_TO_PREVIOUS_BRIEFS FALSE
 
 								IF seconds = 1
-									PRINT_WITH_NUMBER_NOW RACE_49 seconds 200 1	//You have ~1~ second to return to your car.
+									$race_text_to_use = &RACE_49	//You have ~1~ second to return to your car.
 								ELSE
-									PRINT_WITH_NUMBER_NOW RACES48 seconds 200 1	//You have ~1~ seconds to return to your car.
+									$race_text_to_use = &RACES48	//You have ~1~ seconds to return to your car.
 								ENDIF
-
+									PRINT_WITH_NUMBER_NOW $race_text_to_use seconds 200 1
 
 						  /*		IF cpcounter_triathalon[a] = total_checkpoints_triathalon_triathalon
 									IF triathalonr[a] = scplayer
@@ -2551,6 +2504,7 @@ IF race_flag_triathalon > 6
 								ENDIF	*/
 		 
 							ELSE
+								$race_text_to_use = &RACES48
 								GOSUB triathalon_create_checkpoint
 							ENDIF
 						//ENDIF
@@ -2565,15 +2519,7 @@ IF race_flag_triathalon > 6
 							IF IS_CHAR_IN_ANY_CAR scplayer 
 								IF out_of_car_flag_triathalon = 0
 									STORE_CAR_CHAR_IS_IN scplayer racers_mtbike[playaz_triathalon]
-									DELETE_CHECKPOINT cp_marker_triathalon
-									REMOVE_BLIP	first_blip_triathalon 
-								  //	REMOVE_BLIP	second_blip_triathalon
-
-									IF NOT IS_CAR_DEAD racers_mtbike[playaz_triathalon]
-								  		ADD_BLIP_FOR_CAR racers_mtbike[playaz_triathalon] first_blip_triathalon
-										SET_BLIP_AS_FRIENDLY first_blip_triathalon TRUE
-									ENDIF
-									stored_checkpoint_when_not_on_bike = a
+									GOSUB tri_add_out_of_car_blip // FIXEDGROVE
 
 									racer_cp_y_triathalon[a] += 1000.0
 
@@ -2595,37 +2541,15 @@ IF race_flag_triathalon > 6
 								ADD_NEXT_MESSAGE_TO_PREVIOUS_BRIEFS FALSE
 
 								IF seconds = 1
-									PRINT_WITH_NUMBER_NOW RACE_49 seconds 200 1	//You have ~1~ second to return to your car.
+									$race_text_to_use = &RACE_49	//You have ~1~ second to return to your car.
 								ELSE
-									PRINT_WITH_NUMBER_NOW RACES48 seconds 200 1	//You have ~1~ seconds to return to your car.
+									$race_text_to_use = &RACES48	//You have ~1~ seconds to return to your car.
 								ENDIF
+									PRINT_WITH_NUMBER_NOW $race_text_to_use seconds 200 1
 
 							ELSE
-								IF out_of_car_flag_triathalon = 1
-									CLEAR_THIS_PRINT RACES48
-								   	REMOVE_BLIP	first_blip_triathalon
-									racer_cp_y_triathalon[a] -= 1000.0
-									c = 0
-									temp_int_triathalon = total_racers_mtbike - 1
-									ADD_BLIP_FOR_COORD racer_cp_x_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_y_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_z_triathalon[stored_checkpoint_when_not_on_bike] first_blip_triathalon
-									CHANGE_BLIP_COLOUR first_blip_triathalon RED
-									CHANGE_BLIP_DISPLAY first_blip_triathalon BLIP_ONLY
-									CHANGE_BLIP_SCALE first_blip_triathalon 3
-									IF cpcounter_triathalon[stored_checkpoint_when_not_on_bike] = total_checkpoints_triathalon_triathalon_minus_1
-								   //	AND lap_cpcounter[a] = total_laps_minus_1
-										CREATE_CHECKPOINT CHECKPOINT_ENDTUBE racer_cp_x_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_y_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_z_triathalon[stored_checkpoint_when_not_on_bike] 0.0 0.0 0.0 6.0 cp_marker_triathalon
-									ELSE
-										temp_int_triathalon = cpcounter_triathalon[stored_checkpoint_when_not_on_bike]
-										++ temp_int_triathalon
-										
-										IF cpcounter_triathalon[stored_checkpoint_when_not_on_bike] = total_checkpoints_triathalon_triathalon_minus_1
-											temp_int_triathalon = 1
-										ENDIF
-
-										CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_y_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_z_triathalon[stored_checkpoint_when_not_on_bike] second_cp_triathalonx second_cp_triathalony second_cp_triathalonz 6.0 cp_marker_triathalon
-									ENDIF
-									out_of_car_flag_triathalon = 0
-								ENDIF
+								$race_text_to_use = &RACES48
+								GOSUB triathalon_create_checkpoint
 
 							ENDIF
 						//ENDIF
@@ -2652,20 +2576,19 @@ IF race_flag_triathalon > 6
 	SET_TEXT_SCALE x_scale[1] y_scale[1]
 
 	IF position_triathalon = 1
-		DISPLAY_TEXT x_pos[1] y_pos[1] ST
+		$race_text_to_use = &ST
+	ELSE
+		IF position_triathalon = 2
+			$race_text_to_use = &ND
+		ELSE
+			IF position_triathalon = 3
+				$race_text_to_use = &RD
+			ELSE
+				$race_text_to_use = &TH
+			ENDIF
+		ENDIF
 	ENDIF
-
-	IF position_triathalon = 2
-		DISPLAY_TEXT x_pos[1] y_pos[1] ND
-	ENDIF
-
-	IF position_triathalon = 3
-		DISPLAY_TEXT x_pos[1] y_pos[1] RD
-	ENDIF
-
-	IF position_triathalon > 3
-		DISPLAY_TEXT x_pos[1] y_pos[1] TH
-	ENDIF
+		DISPLAY_TEXT x_pos[1] y_pos[1] $race_text_to_use
 
     IF position_triathalon <= 7
 		//IF flag_boosting_opponents_speed = 0
@@ -2674,28 +2597,19 @@ IF race_flag_triathalon > 6
 			set_opponents_run_speed = opponents_run_speed_fast  
 
 	   		IF triathalon_selection = 2
-				IF cpcounter_triathalon[a] = 19
-				OR cpcounter_triathalon[a] = 20
-				OR cpcounter_triathalon[a] = 37
-				OR cpcounter_triathalon[a] = 38
+				SWITCH cpcounter_triathalon[a]
+				CASE 19
+				CASE 20
+				CASE 37
+				CASE 38
+				CASE 69
+				CASE 70
+				CASE 71
+				CASE 89
+				CASE 90
+				CASE 91
 					set_opponents_cycle_speed = 20.0 
-				ENDIF
-			ENDIF 
-
-	   		IF triathalon_selection = 2
-				IF cpcounter_triathalon[a] = 69
-				OR cpcounter_triathalon[a] = 70
-				OR cpcounter_triathalon[a] = 71
-					set_opponents_cycle_speed = 20.0 
-				ENDIF
-			ENDIF 
-
-	   		IF triathalon_selection = 2
-				IF cpcounter_triathalon[a] = 89
-				OR cpcounter_triathalon[a] = 90
-				OR cpcounter_triathalon[a] = 91
-					set_opponents_cycle_speed = 20.0 
-				ENDIF
+				ENDSWITCH
 			ENDIF 
 
 		  //	flag_boosting_opponents_speed = 1
@@ -2713,28 +2627,19 @@ IF race_flag_triathalon > 6
 	   //	ENDIF
 
 	   		IF triathalon_selection = 2
-				IF cpcounter_triathalon[a] = 19
-				OR cpcounter_triathalon[a] = 20
-				OR cpcounter_triathalon[a] = 37
-				OR cpcounter_triathalon[a] = 38
+				SWITCH cpcounter_triathalon[a]
+				CASE 19
+				CASE 20
+				CASE 37
+				CASE 38
+				CASE 69
+				CASE 70
+				CASE 71
+				CASE 91
+				CASE 92
+				CASE 93
 					set_opponents_cycle_speed = 20.0 
-				ENDIF
-			ENDIF 
-
-	   		IF triathalon_selection = 2
-				IF cpcounter_triathalon[a] = 69
-				OR cpcounter_triathalon[a] = 70
-				OR cpcounter_triathalon[a] = 71
-					set_opponents_cycle_speed = 20.0 
-				ENDIF
-			ENDIF 
-
-	   		IF triathalon_selection = 2
-				IF cpcounter_triathalon[a] = 91
-				OR cpcounter_triathalon[a] = 92
-				OR cpcounter_triathalon[a] = 93
-					set_opponents_cycle_speed = 20.0 
-				ENDIF
+				ENDSWITCH
 			ENDIF 
 
 
@@ -2775,10 +2680,11 @@ IF race_flag_triathalon > 6
 	SET_TEXT_CENTRE ON
 	SET_TEXT_SCALE x_scale[4] y_scale[4]
 	IF seconds > 9  
-		DISPLAY_TEXT_WITH_2_NUMBERS x_pos[4] y_pos[4] TIME mins seconds 
+		$race_text_to_use = &TIME
 	ELSE
-		DISPLAY_TEXT_WITH_2_NUMBERS x_pos[4] y_pos[4] TIME_0 mins seconds 
+		$race_text_to_use = &TIME_0
 	ENDIF
+		DISPLAY_TEXT_WITH_2_NUMBERS x_pos[4] y_pos[4] $race_text_to_use mins seconds 
 ENDIF
 
 GOTO mission_triathalon_loop
@@ -2855,7 +2761,6 @@ passed_a_checkpoint_triathalon:
 
 
 		ADD_ONE_OFF_SOUND 0.0 0.0 0.0 SOUND_PART_MISSION_COMPLETE
-		REMOVE_BLIP first_blip_triathalon
 
 
 
@@ -2866,21 +2771,24 @@ passed_a_checkpoint_triathalon:
 		second_cp_triathalony = checkpoints_triathalon_y[temp_int_triathalon]
 		second_cp_triathalonz = checkpoints_triathalon_z[temp_int_triathalon]
 		
-		ADD_BLIP_FOR_COORD racer_cp_x_triathalon[a] racer_cp_y_triathalon[a] racer_cp_z_triathalon[a] first_blip_triathalon
-		CHANGE_BLIP_COLOUR first_blip_triathalon RED
-		CHANGE_BLIP_DISPLAY first_blip_triathalon BLIP_ONLY
-		CHANGE_BLIP_SCALE first_blip_triathalon 3
-		IF race_flag_triathalon = 1 //MAKE THE SCRIPT COMPILE
-			CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_triathalon[a] racer_cp_y_triathalon[a] racer_cp_z_triathalon[a] second_cp_triathalonx second_cp_triathalony second_cp_triathalonz 6.0 cp_marker_triathalon
-		ENDIF
+		//IF race_flag_triathalon = 1 //MAKE THE SCRIPT COMPILE
+		//	CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_triathalon[a] racer_cp_y_triathalon[a] racer_cp_z_triathalon[a] second_cp_triathalonx second_cp_triathalony second_cp_triathalonz 6.0 cp_marker_triathalon
+		//ENDIF
 		DELETE_CHECKPOINT cp_marker_triathalon
 
 		IF cpcounter_triathalon[a] < total_checkpoints_triathalon_triathalon_minus_1
+
 			LVAR_INT cp_marker_triathalon
 			CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_triathalon[a] racer_cp_y_triathalon[a] racer_cp_z_triathalon[a] second_cp_triathalonx second_cp_triathalony second_cp_triathalonz 6.0 cp_marker_triathalon
+
+			GOSUB tri_add_second_blip // FIXEDGROVE: added blip for checkpoint ahead
 		ELSE
 			CREATE_CHECKPOINT CHECKPOINT_ENDTUBE racer_cp_x_triathalon[a] racer_cp_y_triathalon[a] racer_cp_z_triathalon[a] second_cp_triathalonx second_cp_triathalony second_cp_triathalonz 6.0 cp_marker_triathalon
 		ENDIF
+		// FIXEDGROVE: START - moved this after the second blip to appear over it
+		i = a
+		GOSUB tri_add_first_blip
+		// FIXEDGROVE: END
 
 	  /*	temp_int_triathalon = get_in_water + 4
 		IF cpcounter_triathalon[a] = temp_int_triathalon
@@ -3040,17 +2948,9 @@ passed_a_checkpoint_triathalon:
 		temp_int2_tri =end_bike +2 
 		IF cpcounter_triathalon[a] = temp_int2_tri
 			MARK_CHAR_AS_NO_LONGER_NEEDED flag_girl_triathalon
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[0]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[1]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[2]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[3]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[4]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[5]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[6]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[7]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[8]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[9]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[10]
+		REPEAT 11 i
+			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[i]
+		ENDREPEAT
 		ENDIF
 
 
@@ -3076,17 +2976,9 @@ passed_a_checkpoint_triathalon:
 		temp_int2_tri =start_run +2 
 		IF cpcounter_triathalon[a] = temp_int2_tri
 			MARK_CHAR_AS_NO_LONGER_NEEDED flag_girl_triathalon
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[0]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[1]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[2]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[3]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[4]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[5]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[6]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[7]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[8]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[9]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[10]
+		REPEAT 11 i
+			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[i]
+		ENDREPEAT
 		ENDIF
 
 
@@ -3242,31 +3134,59 @@ passed_a_checkpoint_triathalon:
 //GOTO exit_locate_loop_triathalon
 GOTO exit_locate_loop_triathalon
 
+tri_add_first_blip:
+	REMOVE_BLIP	first_blip_triathalon
+	ADD_BLIP_FOR_COORD racer_cp_x_triathalon[i] racer_cp_y_triathalon[i] racer_cp_z_triathalon[i] first_blip_triathalon
+	CHANGE_BLIP_COLOUR first_blip_triathalon RED
+	CHANGE_BLIP_DISPLAY first_blip_triathalon BLIP_ONLY
+	CHANGE_BLIP_SCALE first_blip_triathalon 3
+RETURN
+
+tri_add_second_blip:
+	REMOVE_BLIP	second_blip_triathalon
+	ADD_BLIP_FOR_COORD second_cp_triathalonx second_cp_triathalony second_cp_triathalonz second_blip_triathalon
+	CHANGE_BLIP_COLOUR second_blip_triathalon RED
+	CHANGE_BLIP_DISPLAY second_blip_triathalon BLIP_ONLY
+	CHANGE_BLIP_SCALE second_blip_triathalon 1
+RETURN
+
+tri_add_out_of_car_blip:
+	DELETE_CHECKPOINT cp_marker_triathalon
+	IF DOES_BLIP_EXIST first_blip_triathalon
+		CHANGE_BLIP_SCALE first_blip_triathalon 1
+	ENDIF
+  	REMOVE_BLIP	second_blip_triathalon // FIXEDGROVE: swapped first_blip_triathalon
+	IF NOT IS_CAR_DEAD racers_mtbike[playaz_triathalon]
+  		ADD_BLIP_FOR_CAR racers_mtbike[playaz_triathalon] second_blip_triathalon
+		SET_BLIP_AS_FRIENDLY second_blip_triathalon TRUE
+	ENDIF
+	stored_checkpoint_when_not_on_bike = a
+RETURN
+
 triathalon_create_checkpoint:
 
 	IF out_of_car_flag_triathalon = 1
-		CLEAR_THIS_PRINT RACES48
-		REMOVE_BLIP	first_blip_triathalon
+		CLEAR_THIS_PRINT $race_text_to_use
 		racer_cp_y_triathalon[a] -= 1000.0
 		c = 0
 		temp_int_triathalon = total_racers_mtbike - 1
-		ADD_BLIP_FOR_COORD racer_cp_x_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_y_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_z_triathalon[stored_checkpoint_when_not_on_bike] first_blip_triathalon
-		CHANGE_BLIP_COLOUR first_blip_triathalon RED
-		CHANGE_BLIP_DISPLAY first_blip_triathalon BLIP_ONLY
-		CHANGE_BLIP_SCALE first_blip_triathalon 3
 		IF cpcounter_triathalon[stored_checkpoint_when_not_on_bike] = total_checkpoints_triathalon_triathalon_minus_1
 		//	AND lap_cpcounter[a] = total_laps_minus_1
 			CREATE_CHECKPOINT CHECKPOINT_ENDTUBE racer_cp_x_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_y_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_z_triathalon[stored_checkpoint_when_not_on_bike] 0.0 0.0 0.0 6.0 cp_marker_triathalon
 		ELSE
-			temp_int_triathalon = cpcounter_triathalon[stored_checkpoint_when_not_on_bike]
-			++ temp_int_triathalon
+			temp_int_triathalon = cpcounter_triathalon[stored_checkpoint_when_not_on_bike] + 1
 			
 			IF cpcounter_triathalon[stored_checkpoint_when_not_on_bike] = total_checkpoints_triathalon_triathalon_minus_1
 				temp_int_triathalon = 1
 			ENDIF
-
 			CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_y_triathalon[stored_checkpoint_when_not_on_bike] racer_cp_z_triathalon[stored_checkpoint_when_not_on_bike] second_cp_triathalonx second_cp_triathalony second_cp_triathalonz 6.0 cp_marker_triathalon
+
+			GOSUB tri_add_second_blip // FIXEDGROVE: added blip for checkpoint ahead
 		ENDIF
+		// FIXEDGROVE: START - moved this after the second blip to appear over it
+		i = stored_checkpoint_when_not_on_bike
+		GOSUB tri_add_first_blip
+		// FIXEDGROVE: END
 		out_of_car_flag_triathalon = 0
 	ENDIF
 
@@ -3338,8 +3258,8 @@ RETURN
 mission_cleanup_triathalon:
 
 	// FIXEDGROVE: use loop for cleanup
-	REPEAT 12 temp_integer_1
-		MARK_MODEL_AS_NO_LONGER_NEEDED racer_model_triathalon[temp_integer_1]
+	REPEAT 12 i
+		MARK_MODEL_AS_NO_LONGER_NEEDED racer_model_triathalon[i]
 	ENDREPEAT
 
     MARK_MODEL_AS_NO_LONGER_NEEDED mtbike
@@ -3347,13 +3267,14 @@ mission_cleanup_triathalon:
 	MARK_CHAR_AS_NO_LONGER_NEEDED flag_girl_triathalon
 
 	// FIXEDGROVE: use loop for cleanup
-	REPEAT 11 temp_integer_1
-		MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[temp_integer_1]
+	REPEAT 11 i
+		MARK_CHAR_AS_NO_LONGER_NEEDED spectator_triathalon[i]
 	ENDREPEAT
 
 	//CLEAR_ONSCREEN_TIMER triathalon_timer
 
 	REMOVE_BLIP	first_blip_triathalon
+	REMOVE_BLIP	second_blip_triathalon // FIXEDGROVE
 	GET_GAME_TIMER timer_mobile_start
 
 	//SWITCH_ROADS_BACK_TO_ORIGINAL -5000.5276 -5000.4624 -1000.8299 5000.5276 5000.4624 1000.82993	

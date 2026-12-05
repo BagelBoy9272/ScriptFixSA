@@ -56,6 +56,7 @@ LVAR_INT des1_starter_ped
 				    
 //blips
 LVAR_INT des1_route_blip
+LVAR_INT des1_extra_blip // FIXEDGROVE
 
 //flags
 
@@ -853,7 +854,12 @@ IF NOT IS_CAR_DEAD des1_player_car
 	FREEZE_CAR_POSITION des1_player_car FALSE
 	DELETE_CHAR des1_starter_ped
 	ADD_BLIP_FOR_CAR des1_player_car des1_route_blip
-	SET_BLIP_AS_FRIENDLY des1_route_blip TRUE 
+	SET_BLIP_AS_FRIENDLY des1_route_blip TRUE
+	// FIXEDGROVE: START -  added blip for checkpoint ahead
+	ADD_BLIP_FOR_COORD -719.5559 980.5707 11.1371  des1_extra_blip
+	SET_COORD_BLIP_APPEARANCE   des1_extra_blip COORD_BLIP_APPEARANCE_ENEMY
+	CHANGE_BLIP_SCALE des1_extra_blip 1
+	// FIXEDGROVE: END
 ENDIF
 
 SET_CHAR_COORDINATES scplayer -697.7833 961.7714 11.2955 
@@ -881,6 +887,13 @@ IF des1_mission_progression = 0
 		   
 		   CLEAR_PRINTS		   
 		   REMOVE_BLIP des1_route_blip		   
+		   REMOVE_BLIP des1_extra_blip // FIXEDGROVE
+
+		   // FIXEDGROVE: START - added blip for checkpoint ahead
+		   i = des1_player_index
+		   GOSUB add_second_blip_des1
+		   // FIXEDGROVE: END
+
 		   ADD_BLIP_FOR_COORD -719.5559 980.5707 11.1371  des1_route_blip
 		   SET_COORD_BLIP_APPEARANCE   des1_route_blip COORD_BLIP_APPEARANCE_ENEMY		   
 		   CREATE_CHECKPOINT CHECKPOINT_TUBE -719.5559 980.5707 11.1371  des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] 6.0 des1_checkpoint				
@@ -924,6 +937,13 @@ IF des1_mission_progression = 1
 			   CLEAR_PRINTS 
 			   PRINT (DES1_58) 5000 1//~Get to the first check-point.~PRINT (DES1_44) 1000 1//~s~ Get to the next check-point.			 	  
 			   REMOVE_BLIP des1_route_blip			   
+			   REMOVE_BLIP des1_extra_blip // FIXEDGROVE
+
+			   // FIXEDGROVE: START - added blip for checkpoint ahead
+			   i = des1_player_index
+			   GOSUB add_second_blip_des1
+			   // FIXEDGROVE: END
+
 			   ADD_BLIP_FOR_COORD -719.5559 980.5707 11.1371  des1_route_blip
 			   CREATE_CHECKPOINT CHECKPOINT_TUBE -719.5559 980.5707 11.1371   des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] 6.0 des1_checkpoint							   
 			   SET_COORD_BLIP_APPEARANCE   des1_route_blip COORD_BLIP_APPEARANCE_ENEMY			   			   
@@ -944,12 +964,18 @@ IF des1_mission_progression = 1
 				CLEAR_PRINTS
 				ADD_ONE_OFF_SOUND -719.5559 980.5707 11.1371 SOUND_PART_MISSION_COMPLETE
 				REMOVE_BLIP des1_route_blip								
+				REMOVE_BLIP des1_extra_blip // FIXEDGROVE
 				DELETE_CHECKPOINT des1_checkpoint												
 				GET_GAME_TIMER des1_timer_start
 				des1_temp_index = 1
 				CREATE_CHECKPOINT CHECKPOINT_TUBE des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index]  des1_ROUTE_x[des1_temp_index] des1_ROUTE_y[des1_temp_index] des1_ROUTE_z[des1_temp_index] 6.0 des1_checkpoint				
-				ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] des1_route_blip 				
-				SET_COORD_BLIP_APPEARANCE   des1_route_blip COORD_BLIP_APPEARANCE_ENEMY								
+
+				// FIXEDGROVE: START - added blip for checkpoint ahead
+				i = des1_temp_index
+				GOSUB add_second_blip_des1
+				// FIXEDGROVE: END
+
+				GOSUB add_first_blip_des1
 				des1_player_in_car = 1																
 				des1_mission_progression = 2							 			 	 
 			 ENDIF
@@ -958,11 +984,13 @@ IF des1_mission_progression = 1
 			 // IF PLAYER IS NOT IN A CAR REMOVE THE CHECKPOINT AND ITS BLIP, ADD BLIP FOR TRUCK AND PRINT MESSAGE \\ 
 			 
 			 IF des1_car_blip_vis = 1
-		   		REMOVE_BLIP des1_route_blip				
-				//REMOVE_BLIP des1_next_checkpoint_blip 
+		   		IF DOES_BLIP_EXIST des1_route_blip
+		   			CHANGE_BLIP_SCALE des1_route_blip 1
+		   		ENDIF
+				REMOVE_BLIP des1_extra_blip // FIXEDGROVE
 				DELETE_CHECKPOINT des1_checkpoint				
-				ADD_BLIP_FOR_CAR des1_player_car des1_route_blip
-				SET_BLIP_AS_FRIENDLY des1_route_blip TRUE 				
+				ADD_BLIP_FOR_CAR des1_player_car des1_extra_blip
+				SET_BLIP_AS_FRIENDLY des1_extra_blip TRUE 				
 		   		des1_car_blip_vis = 0
 			 	CLEAR_HELP
 			 	CLEAR_PRINTS
@@ -1059,9 +1087,12 @@ IF des1_mission_progression = 2
 				IF des1_player_in_car = 1			
 					// IF PLAYER OUT OF TRUCK STUFF NOT DONE BEFORE ADD A BLIP FOR THE TRUCK AND START THE OUT OF TRUCK TIMER \\
 					DELETE_CHECKPOINT des1_checkpoint					
-					REMOVE_BLIP des1_route_blip					
-					ADD_BLIP_FOR_CAR des1_player_car des1_route_blip					
-					SET_BLIP_AS_FRIENDLY des1_route_blip TRUE
+					REMOVE_BLIP des1_extra_blip // FIXEDGROVE
+			   		IF DOES_BLIP_EXIST des1_route_blip
+			   			CHANGE_BLIP_SCALE des1_route_blip 1
+			   		ENDIF
+					ADD_BLIP_FOR_CAR des1_player_car des1_extra_blip					
+					SET_BLIP_AS_FRIENDLY des1_extra_blip TRUE
 					GET_GAME_TIMER des1_out_of_car_start
 					des1_player_in_car = 0					
 				ELSE					
@@ -1090,15 +1121,20 @@ IF des1_mission_progression = 2
 				IF des1_player_in_car = 0					
 					// IF NOT DONE BEFORE AND PLAYER INSIDE TRUCK REMOVE TRUCK BLIP AND ADD CHECKPOINTS \\
 					REMOVE_BLIP des1_route_blip
+					REMOVE_BLIP des1_extra_blip // FIXEDGROVE
 					CLEAR_PRINTS					
 					PRINT (DES1_44) 4000 1// ~s~ Get to the next check-point.										
 					IF des1_temp_index <= des1_route_length
 						CREATE_CHECKPOINT CHECKPOINT_TUBE des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index]  des1_ROUTE_x[des1_temp_index] des1_ROUTE_y[des1_temp_index] des1_ROUTE_z[des1_temp_index] 6.0 des1_checkpoint
+
+						// FIXEDGROVE: START - added blip for checkpoint ahead
+						i = des1_temp_index
+						GOSUB add_second_blip_des1
+						// FIXEDGROVE: END
 					ELSE
 						CREATE_CHECKPOINT CHECKPOINT_ENDTUBE des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] des1_ROUTE_x[des1_route_length] des1_ROUTE_y[des1_route_length] des1_ROUTE_z[des1_route_length]   6.0 des1_checkpoint
 					ENDIF
-					ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] des1_route_blip							
-					SET_COORD_BLIP_APPEARANCE   des1_route_blip COORD_BLIP_APPEARANCE_ENEMY					
+					GOSUB add_first_blip_des1
 					des1_player_in_car = 1
 				ENDIF
 			ENDIF
@@ -1129,6 +1165,7 @@ IF des1_mission_progression = 2
 					ADD_ONE_OFF_SOUND des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] SOUND_PART_MISSION_COMPLETE
 					DELETE_CHECKPOINT des1_checkpoint				   
 					REMOVE_BLIP des1_route_blip
+					REMOVE_BLIP des1_extra_blip // FIXEDGROVE
 																									
 					des1_player_index ++
 					des1_temp_index = des1_player_index + 1
@@ -1139,14 +1176,16 @@ IF des1_mission_progression = 2
 
 					IF des1_temp_index <= des1_route_length
 						CREATE_CHECKPOINT CHECKPOINT_TUBE des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index]  des1_ROUTE_x[des1_temp_index] des1_ROUTE_y[des1_temp_index] des1_ROUTE_z[des1_temp_index] 6.0 des1_checkpoint						
-						ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] des1_route_blip							
-						SET_COORD_BLIP_APPEARANCE   des1_route_blip COORD_BLIP_APPEARANCE_ENEMY						
+
+						// FIXEDGROVE: START - added blip for checkpoint ahead
+						i = des1_temp_index
+						GOSUB add_second_blip_des1
+						// FIXEDGROVE: END
 					ELSE
 						// HEADING TO LAST CHECKPOINT SO DISPLAY THE CHECKERED FLAG ONE \\
 						CREATE_CHECKPOINT CHECKPOINT_ENDTUBE des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] des1_ROUTE_x[des1_route_length] des1_ROUTE_y[des1_route_length] des1_ROUTE_z[des1_route_length]   6.0 des1_checkpoint
-						ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index] des1_route_blip
-						SET_COORD_BLIP_APPEARANCE   des1_route_blip COORD_BLIP_APPEARANCE_ENEMY
 					ENDIF
+						GOSUB add_first_blip_des1
 					
 					IF NOT IS_CAR_DEAD des1_player_car
 						// GIVE THE TRUCK SOME MORE HEALTH WHEN IT PASSES THROUGH A CHECKPOINT \\
@@ -1163,6 +1202,7 @@ IF des1_mission_progression = 2
 				   // PLAYER HAS REACHED THE LAST CHECK-POINT \\
 				   DELETE_CHECKPOINT des1_checkpoint
 				   REMOVE_BLIP des1_route_blip
+				   REMOVE_BLIP des1_extra_blip // FIXEDGROVE
 				   GOSUB toreno1_end_cut_scene
 				   IF des1_player_ranking < 5
 				   		GOTO mission_toreno1_passed
@@ -1287,191 +1327,34 @@ toreno1_end_cut_scene:
 	 	
 	// DISPLAY THE HIGH-SCORE TABLE RELATING TO PLAYERS POSITION
 					
+		IF IS_JAPANESE_VERSION
+			CREATE_MENU DES1_34 354.0 200.0 300.0 3 FALSE TRUE 0 des1_ranking_menu
+		ELSE
+			CREATE_MENU DES1_34 354.0 200.0 80.0 3 FALSE TRUE 0 des1_ranking_menu
+		ENDIF
+		SET_MENU_COLUMN des1_ranking_menu 0 DES1_52 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
+
 	SWITCH des1_player_ranking
 	CASE 0
-		IF IS_JAPANESE_VERSION
-			CREATE_MENU DES1_34 354.0 200.0 300.0 3 FALSE TRUE 0 des1_ranking_menu
-		ELSE
-			CREATE_MENU DES1_34 354.0 200.0 80.0 3 FALSE TRUE 0 des1_ranking_menu
-		ENDIF
-		SET_MENU_COLUMN des1_ranking_menu 0 DES1_52 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
 		SET_MENU_COLUMN des1_ranking_menu 1 DES1_53 DES1_50 $des1_board_name[0] $des1_board_name[1] $des1_board_name[2] $des1_board_name[3] DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		SET_MENU_COLUMN des1_ranking_menu 2 DES1_54 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		IF IS_JAPANESE_VERSION
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 0 20 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 1 150 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 2 80 
-		ENDIF
-		des1_counter = 0
-		WHILE des1_counter < 5
-			des1_temp_int = des1_counter
-			des1_temp_int += 1
-			SET_MENU_ITEM_WITH_NUMBER des1_ranking_menu 0 des1_counter DES1_51 des1_temp_int
-			des1_counter += 1
-		ENDWHILE
-		des1_temp_counter = 0
-		des1_counter = 0
-
-		WHILE des1_counter < 5
-			IF des1_counter = 0
-				des1_minutes = des1_total_time / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_total_time - des1_temp_int
-			ELSE
-				des1_minutes = des1_board_time[des1_temp_counter] / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_board_time[des1_temp_counter] - des1_temp_int
-				ACTIVATE_MENU_ITEM des1_ranking_menu des1_counter FALSE
-				des1_temp_counter += 1
-			ENDIF
-			IF des1_seconds < 10
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_66 des1_minutes des1_seconds
-			ELSE
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_65 des1_minutes des1_seconds
-			ENDIF
-			des1_counter += 1
-		ENDWHILE
 		BREAK
 	CASE 1
-		IF IS_JAPANESE_VERSION
-			CREATE_MENU DES1_34 354.0 200.0 300.0 3 FALSE TRUE 0 des1_ranking_menu
-		ELSE
-			CREATE_MENU DES1_34 354.0 200.0 80.0 3 FALSE TRUE 0 des1_ranking_menu
-		ENDIF
-		SET_MENU_COLUMN des1_ranking_menu 0 DES1_52 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
 		SET_MENU_COLUMN des1_ranking_menu 1 DES1_53 $des1_board_name[0] DES1_50 $des1_board_name[1] $des1_board_name[2] $des1_board_name[3] DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		SET_MENU_COLUMN des1_ranking_menu 2 DES1_54 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		IF IS_JAPANESE_VERSION
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 0 20 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 1 150 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 2 80 
-		ENDIF
-		des1_counter = 0
-		WHILE des1_counter < 5
-			des1_temp_int = des1_counter
-			des1_temp_int += 1
-			SET_MENU_ITEM_WITH_NUMBER des1_ranking_menu 0 des1_counter DES1_51 des1_temp_int
-			des1_counter += 1
-		ENDWHILE
-		des1_counter = 0
-		des1_temp_counter = 0
-
-		WHILE des1_counter < 5
-			IF des1_counter = 1
-				des1_minutes = des1_total_time / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_total_time - des1_temp_int
-			ELSE
-				des1_minutes = des1_board_time[des1_temp_counter] / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_board_time[des1_temp_counter] - des1_temp_int
-				ACTIVATE_MENU_ITEM des1_ranking_menu des1_counter FALSE
-				des1_temp_counter += 1
-			ENDIF
-			IF des1_seconds < 10
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_66 des1_minutes des1_seconds
-			ELSE
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_65 des1_minutes des1_seconds
-			ENDIF
-			des1_counter += 1
-		ENDWHILE
 		BREAK
 	CASE 2
-		IF IS_JAPANESE_VERSION
-			CREATE_MENU DES1_34 354.0 200.0 300.0 3 FALSE TRUE 0 des1_ranking_menu
-		ELSE
-			CREATE_MENU DES1_34 354.0 200.0 80.0 3 FALSE TRUE 0 des1_ranking_menu
-		ENDIF
-		SET_MENU_COLUMN des1_ranking_menu 0 DES1_52 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
 		SET_MENU_COLUMN des1_ranking_menu 1 DES1_53 $des1_board_name[0] $des1_board_name[1] DES1_50 $des1_board_name[2] $des1_board_name[3] DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		SET_MENU_COLUMN des1_ranking_menu 2 DES1_54 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		IF IS_JAPANESE_VERSION
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 0 20 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 1 150 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 2 80 
-		ENDIF
-		des1_counter = 0
-		WHILE des1_counter < 5
-			des1_temp_int = des1_counter
-			des1_temp_int += 1
-			SET_MENU_ITEM_WITH_NUMBER des1_ranking_menu 0 des1_counter DES1_51 des1_temp_int
-			des1_counter += 1
-		ENDWHILE
-		des1_temp_counter = 0
-		des1_counter = 0
-
-		WHILE des1_counter < 5
-			IF des1_counter = 2
-				des1_minutes = des1_total_time / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_total_time - des1_temp_int
-			ELSE
-				des1_minutes = des1_board_time[des1_temp_counter] / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_board_time[des1_temp_counter] - des1_temp_int
-				ACTIVATE_MENU_ITEM des1_ranking_menu des1_counter FALSE
-				des1_temp_counter += 1
-			ENDIF
-			IF des1_seconds < 10
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_66 des1_minutes des1_seconds
-			ELSE
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_65 des1_minutes des1_seconds
-			ENDIF
-			des1_counter += 1
-		ENDWHILE
 		BREAK
 	CASE 3
-		IF IS_JAPANESE_VERSION
-			CREATE_MENU DES1_34 354.0 200.0 300.0 3 FALSE TRUE 0 des1_ranking_menu
-		ELSE
-			CREATE_MENU DES1_34 354.0 200.0 80.0 3 FALSE TRUE 0 des1_ranking_menu
-		ENDIF
-		SET_MENU_COLUMN des1_ranking_menu 0 DES1_52 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
 		SET_MENU_COLUMN des1_ranking_menu 1 DES1_53 $des1_board_name[0] $des1_board_name[1] $des1_board_name[2] DES1_50 $des1_board_name[3] DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		SET_MENU_COLUMN des1_ranking_menu 2 DES1_54 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		IF IS_JAPANESE_VERSION
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 0 20 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 1 150 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 2 80 
-		ENDIF
-		des1_counter = 0
-		WHILE des1_counter < 5
-			des1_temp_int = des1_counter
-			des1_temp_int += 1
-			SET_MENU_ITEM_WITH_NUMBER des1_ranking_menu 0 des1_counter DES1_51 des1_temp_int
-			des1_counter += 1
-		ENDWHILE
-		des1_counter = 0
-		des1_temp_counter = 0
-
-		WHILE des1_counter < 5
-			IF des1_counter = 3
-				des1_minutes = des1_total_time / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_total_time - des1_temp_int
-			ELSE
-				des1_minutes = des1_board_time[des1_temp_counter] / 60
-				des1_temp_int = des1_minutes * 60
-				des1_seconds = des1_board_time[des1_temp_counter] - des1_temp_int
-				ACTIVATE_MENU_ITEM des1_ranking_menu des1_counter FALSE
-				des1_temp_counter += 1
-			ENDIF
-			IF des1_seconds < 10
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_66 des1_minutes des1_seconds
-			ELSE
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_65 des1_minutes des1_seconds
-			ENDIF
-			des1_counter += 1
-		ENDWHILE
 		BREAK
 	CASE 4
-		IF IS_JAPANESE_VERSION
-			CREATE_MENU DES1_34 354.0 200.0 300.0 3 FALSE TRUE 0 des1_ranking_menu
-		ELSE
-			CREATE_MENU DES1_34 354.0 200.0 80.0 3 FALSE TRUE 0 des1_ranking_menu
-		ENDIF
-		SET_MENU_COLUMN des1_ranking_menu 0 DES1_52 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
 		SET_MENU_COLUMN des1_ranking_menu 1 DES1_53 $des1_board_name[0] $des1_board_name[1] $des1_board_name[2] $des1_board_name[3] DES1_50 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
+		BREAK
+	DEFAULT
+		SET_MENU_COLUMN des1_ranking_menu 1 DES1_53 $des1_board_name[0] $des1_board_name[1] $des1_board_name[2] $des1_board_name[3] $des1_board_name[4] DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
+		BREAK
+	ENDSWITCH
+
 		SET_MENU_COLUMN des1_ranking_menu 2 DES1_54 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
 		IF IS_JAPANESE_VERSION
 			SET_MENU_COLUMN_WIDTH des1_ranking_menu 0 20 
@@ -1479,17 +1362,13 @@ toreno1_end_cut_scene:
 			SET_MENU_COLUMN_WIDTH des1_ranking_menu 2 80 
 		ENDIF
 		des1_counter = 0
+		des1_temp_counter = 0
 		WHILE des1_counter < 5
 			des1_temp_int = des1_counter
 			des1_temp_int += 1
 			SET_MENU_ITEM_WITH_NUMBER des1_ranking_menu 0 des1_counter DES1_51 des1_temp_int
-			des1_counter += 1
-		ENDWHILE
-		des1_counter = 0
-		des1_temp_counter = 0
 
-		WHILE des1_counter < 5
-			IF des1_counter = 4
+			IF des1_counter = des1_player_ranking
 				des1_minutes = des1_total_time / 60
 				des1_temp_int = des1_minutes * 60
 				des1_seconds = des1_total_time - des1_temp_int
@@ -1507,46 +1386,7 @@ toreno1_end_cut_scene:
 			ENDIF
 			des1_counter += 1
 		ENDWHILE
-		BREAK
-	DEFAULT
-		IF IS_JAPANESE_VERSION
-			CREATE_MENU DES1_34 354.0 200.0 300.0 3 FALSE TRUE 0 des1_ranking_menu
-		ELSE
-			CREATE_MENU DES1_34 354.0 200.0 80.0 3 FALSE TRUE 0 des1_ranking_menu
-		ENDIF
-		SET_MENU_COLUMN des1_ranking_menu 0 DES1_52 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		SET_MENU_COLUMN des1_ranking_menu 1 DES1_53 $des1_board_name[0] $des1_board_name[1] $des1_board_name[2] $des1_board_name[3] $des1_board_name[4] DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		SET_MENU_COLUMN des1_ranking_menu 2 DES1_54 DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY DUMMY
-		IF IS_JAPANESE_VERSION
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 0 20 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 1 150 
-			SET_MENU_COLUMN_WIDTH des1_ranking_menu 2 80 
-		ENDIF
-		des1_counter = 0
-		WHILE des1_counter < 5
-			des1_temp_int = des1_counter
-			des1_temp_int += 1
-			SET_MENU_ITEM_WITH_NUMBER des1_ranking_menu 0 des1_counter DES1_51 des1_temp_int
-			des1_counter += 1
-		ENDWHILE
-		des1_counter = 0
-		des1_temp_counter = 0
 
-		WHILE des1_counter < 5
-			des1_minutes = des1_board_time[des1_temp_counter] / 60
-			des1_temp_int = des1_minutes * 60
-			des1_seconds = des1_board_time[des1_temp_counter] - des1_temp_int
-			des1_temp_counter += 1
-			IF des1_seconds < 10
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_66 des1_minutes des1_seconds
-			ELSE
-				SET_MENU_ITEM_WITH_2_NUMBERS des1_ranking_menu 2 des1_counter DES1_65 des1_minutes des1_seconds
-			ENDIF
-			des1_counter += 1
-		ENDWHILE
-		BREAK
-	ENDSWITCH
-	
 	WHILE IS_MESSAGE_BEING_DISPLAYED
 		WAIT 0
 	ENDWHILE
@@ -1771,18 +1611,16 @@ setup_text1_des1:
 	SET_TEXT_DROPSHADOW 2 0 0 0 180
 RETURN
 
-setup_text2_des1:
-	SET_TEXT_COLOUR 180 180 180 255
-	SET_TEXT_SCALE 0.6146 2.4961
-	SET_TEXT_RIGHT_JUSTIFY OFF
-	SET_TEXT_JUSTIFY OFF
-	SET_TEXT_CENTRE OFF
-	SET_TEXT_WRAPX 640.0
-	SET_TEXT_PROPORTIONAL ON
-	SET_TEXT_BACKGROUND OFF
-	SET_TEXT_DROPSHADOW 2 0 0 0 180
+add_first_blip_des1:
+	ADD_BLIP_FOR_COORD des1_ROUTE_x[des1_player_index] des1_ROUTE_y[des1_player_index] des1_ROUTE_z[des1_player_index]  des1_route_blip
+	SET_COORD_BLIP_APPEARANCE   des1_route_blip COORD_BLIP_APPEARANCE_ENEMY
 RETURN
 
+add_second_blip_des1:
+	ADD_BLIP_FOR_COORD des1_ROUTE_x[i] des1_ROUTE_y[i] des1_ROUTE_z[i]  des1_extra_blip
+	SET_COORD_BLIP_APPEARANCE   des1_extra_blip COORD_BLIP_APPEARANCE_ENEMY
+	CHANGE_BLIP_SCALE des1_extra_blip 1
+RETURN
 
 /////////////////////////////////////////
 //////// standard pss/fail/ cleanup /////
@@ -1838,6 +1676,7 @@ MARK_CHAR_AS_NO_LONGER_NEEDED  des1_starter_ped
 				    
 //blips
 REMOVE_BLIP des1_route_blip 
+REMOVE_BLIP des1_extra_blip // FIXEDGROVE
 DELETE_CHECKPOINT des1_checkpoint
 
 // models

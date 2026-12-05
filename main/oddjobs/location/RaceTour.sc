@@ -55,23 +55,25 @@ IF show_race_selection = TRUE
 
 	race_flag = MENU_SCREEN
 	exit_mode = 0
-	if menu_mode = LA_RACES
+	switch menu_mode
+	case LA_RACES
 		lvar_int first_race	last_race
 		first_race = 0
 		last_race = 8
-	endif
-	if menu_mode = SF_RACES
+	break
+	case SF_RACES
 		first_race = 9
 		last_race = 14
-	endif
-	if menu_mode = LV_RACES
+	break
+	case LV_RACES
 		first_race = 15
 		last_race =  18
-	endif
-	if menu_mode = AIR_RACES
+	break
+	case AIR_RACES
 		first_race = 19
 		last_race = 24
-	endif
+	break
+	endswitch
 	if race_selection <	first_race
 	or race_selection >	last_race
 		race_selection = first_race
@@ -90,10 +92,11 @@ ELSE
 	endif
 ENDIF
 
-IF race_flag = RACE_START_GO
+GOTO skip_over_this_stuff_race //IF race_flag = RACE_START_GO
 
-	lvar_int first_blip
+	lvar_int first_blip second_blip // FIXEDGROVE: added second_blip
 	ADD_BLIP_FOR_COORD x y z first_blip
+	ADD_BLIP_FOR_COORD x y z second_blip // FIXEDGROVE
 	CREATE_CHECKPOINT checkpoint_type x y z x y z 6.0 cp_marker
 	
 	create_racers_car:///////////////////////////////////////////////
@@ -136,9 +139,11 @@ IF race_flag = RACE_START_GO
 		else
 			SET_LOAD_COLLISION_FOR_CAR_FLAG racers_car[a] TRUE
 		endif
-		if not racers_car_colour1[0] = -1
-			CHANGE_CAR_COLOUR racers_car[a] racers_car_colour1[a] racers_car_colour2[a]
-		endif
+		if a < 6 // FIXEDGROVE: only the first 6 because that's the array length
+			if not racers_car_colour1[a] = -1 // FIXEDGROVE: changed from [0] to [a]
+				CHANGE_CAR_COLOUR racers_car[a] racers_car_colour1[a] racers_car_colour2[a]
+			endif
+		endif // FIXEDGROVE
 		IF IS_THIS_MODEL_A_BOAT racers_car_model[a]
 			SET_CAR_STRAIGHT_LINE_DISTANCE racers_car[a] 40
 			SET_BOAT_CRUISE_SPEED racers_car[a] 50.0
@@ -165,7 +170,7 @@ IF race_flag = RACE_START_GO
 		ENDIF
 	RETURN
 
-ENDIF
+skip_over_this_stuff_race: //ENDIF
 
 VAR_FLOAT x_hud_pos[14] y_hud_pos[14] x_hud_scale[14] y_hud_scale[14]
 
@@ -346,7 +351,11 @@ lvar_int total_races
 total_races = 25
 
 lvar_int racers_car_colour1[6] racers_car_colour2[6]
-racers_car_colour1[0] = -1 
+// FIXEDGROVE: initialize all of them
+REPEAT 6 i
+racers_car_colour1[i] = -1
+racers_car_colour2[i] = -1
+ENDREPEAT
 
 LVAR_INT interior_race
 interior_race = 0
@@ -362,6 +371,11 @@ lvar_int race_audio_flag race_audio_timer current_sound
 race_audio_flag = 0
 race_audio_timer = 0
 current_sound =	0
+
+// FIXEDGROVE: set these here
+REPEAT 16 i
+racer_model[i] = MALE01
+ENDREPEAT
 
 ///////////////////////////////////////////////////////////////////////
 //GET RACE COORDS part1 !!!!! /////////////////////////////////////////
@@ -700,33 +714,39 @@ case MENU_SCREEN
 	y_hud_pos[2] = y_hud_pos[1]	+ y_hud_pos[7]
 	//5,280 = feet in a mile
 	//1609 = meters in a mile
-	IF ARE_MEASUREMENTS_IN_METRES
-		LVAR_FLOAT km temp_float2
-		km = race_distance[race_selection] / 1000.0
+		LVAR_TEXT_LABEL race_text_to_use
 		LVAR_INT left_dec_pl_digits	right_dec_pl_digits
-		left_dec_pl_digits =# km
-		temp_float =# left_dec_pl_digits
-		temp_float2 = km - temp_float
-		right_dec_pl_digits =# temp_float2
+		LVAR_FLOAT thousandth_distance
+
+		thousandth_distance = race_distance[race_selection]
+
+	IF ARE_MEASUREMENTS_IN_METRES
+		thousandth_distance /= 1000.0
+	ELSE
+		thousandth_distance /= 1609.0
+	ENDIF
+
+		left_dec_pl_digits =# thousandth_distance
+		temp_float_1 =# left_dec_pl_digits
+		temp_float_2 = thousandth_distance - temp_float_1
+		temp_float_2 *= 100.0
+		right_dec_pl_digits =# temp_float_2
+
+	IF ARE_MEASUREMENTS_IN_METRES
 		IF right_dec_pl_digits < 10
-			DISPLAY_TEXT_WITH_2_NUMBERS x_hud_pos[0] y_hud_pos[2] RACES35 left_dec_pl_digits right_dec_pl_digits//~1~.0~1~ km
+			$race_text_to_use = &RACES35 //~1~.0~1~ km
 		ELSE
-			DISPLAY_TEXT_WITH_2_NUMBERS x_hud_pos[0] y_hud_pos[2] RACES34 left_dec_pl_digits right_dec_pl_digits//~1~.~1~ km
+			$race_text_to_use = &RACES34 //~1~.~1~ km
 		ENDIF
 	ELSE
-		LVAR_FLOAT miles
-		miles = race_distance[race_selection] /	1609.0
-		left_dec_pl_digits =# miles
-		temp_float =# left_dec_pl_digits
-		temp_float2 = miles - temp_float
-		temp_float2 *= 100.0
-		right_dec_pl_digits =# temp_float2
 		IF right_dec_pl_digits < 10
-			DISPLAY_TEXT_WITH_2_NUMBERS x_hud_pos[0] y_hud_pos[2] RACES47 left_dec_pl_digits right_dec_pl_digits//~1~.0~1~ miles
+			$race_text_to_use = &RACES47 //~1~.0~1~ miles
 		ELSE
-			DISPLAY_TEXT_WITH_2_NUMBERS x_hud_pos[0] y_hud_pos[2] RACES46 left_dec_pl_digits right_dec_pl_digits//~1~.~1~ miles
+			$race_text_to_use = &RACES46 //~1~.~1~ miles
 		ENDIF
 	ENDIF
+
+	DISPLAY_TEXT_WITH_2_NUMBERS x_hud_pos[0] y_hud_pos[2] $race_text_to_use left_dec_pl_digits right_dec_pl_digits
 
 	GOSUB setup_text_cprace
 	SET_TEXT_SCALE x_hud_scale[1] y_hud_scale[1]
@@ -745,10 +765,11 @@ case MENU_SCREEN
 		seconds = cprace_best_times[race_selection] - temp_int
 		
 		IF seconds < 10
-			DISPLAY_TEXT_WITH_2_NUMBERS x_hud_pos[0] y_hud_pos[4] RACES40 mins seconds //~1~:0~1~
+			$race_text_to_use = &RACES40 //~1~:0~1~
 		ELSE
-			DISPLAY_TEXT_WITH_2_NUMBERS x_hud_pos[0] y_hud_pos[4] RACES39 mins seconds //~1~:~1~
+			$race_text_to_use = &RACES39 //~1~:~1~
 		ENDIF
+			DISPLAY_TEXT_WITH_2_NUMBERS x_hud_pos[0] y_hud_pos[4] $race_text_to_use mins seconds
 	ENDIF
 	
 	if not menu_mode = AIR_RACES
@@ -762,23 +783,24 @@ case MENU_SCREEN
 		SET_TEXT_SCALE x_hud_scale[2] y_hud_scale[2]
 		y_hud_pos[6] = y_hud_pos[5]	+ y_hud_pos[7]
 		IF cprace_best_position[race_selection] = 1
-			DISPLAY_TEXT x_hud_pos[0] y_hud_pos[6] RACES41//1ST
+			$race_text_to_use = &RACES41//1ST
 		ELSE
 			IF cprace_best_position[race_selection] = 2
-				DISPLAY_TEXT x_hud_pos[0] y_hud_pos[6] RACES42//2ND
+				$race_text_to_use = &RACES42//2ND
 			ELSE
 				IF cprace_best_position[race_selection] = 3
-					DISPLAY_TEXT x_hud_pos[0] y_hud_pos[6] RACES43//3RD
+					$race_text_to_use = &RACES43//3RD
 				ELSE
 					IF cprace_best_position[race_selection] > 3
 					AND	cprace_best_position[race_selection] < 100
-						DISPLAY_TEXT_WITH_NUMBER x_hud_pos[0] y_hud_pos[6] RACES44 cprace_best_position[race_selection]//~1~TH
+						$race_text_to_use = &RACES44 //~1~TH
 					ELSE
-						DISPLAY_TEXT x_hud_pos[0] y_hud_pos[6] RACES45//NA
+						$race_text_to_use = &RACES45//NA
 					ENDIF
 				ENDIF
 			ENDIF
 		ENDIF
+			DISPLAY_TEXT_WITH_NUMBER x_hud_pos[0] y_hud_pos[6] $race_text_to_use cprace_best_position[race_selection]
 	ENDIF
 
 	temp_int = race_selection + 1
@@ -905,6 +927,8 @@ case LOAD_MODELS
 	REQUEST_ANIMATION CAR
 	REQUEST_ANIMATION RIOT
 
+	REQUEST_COLLISION checkpoints_x[0] checkpoints_y[0] // FIXEDGROVE: moved these here
+	LOAD_SCENE checkpoints_x[0] checkpoints_y[0] checkpoints_z[0] // FIXEDGROVE: moved these here
 	load_all_models_now
 	
 	lvar_int all_models_loaded
@@ -976,9 +1000,9 @@ case LOAD_AREA
 	SET_CHAR_COORDINATES scplayer checkpoints_x[0] checkpoints_y[0] checkpoints_z[0] 
 	SET_CHAR_AREA_VISIBLE scplayer interior_race
 	SET_AREA_VISIBLE interior_race
-	REQUEST_COLLISION checkpoints_x[0] checkpoints_y[0]
+	//REQUEST_COLLISION checkpoints_x[0] checkpoints_y[0] // FIXEDGROVE: moved this in above check
 	RESTORE_CAMERA_JUMPCUT
-	LOAD_SCENE checkpoints_x[0] checkpoints_y[0] checkpoints_z[0]
+	//LOAD_SCENE checkpoints_x[0] checkpoints_y[0] checkpoints_z[0] // FIXEDGROVE: moved this in above check
 	SET_WEATHER_TO_APPROPRIATE_TYPE_NOW
 	race_flag = CREATE_START_LINE
 break
@@ -1007,24 +1031,18 @@ case CREATE_START_LINE
 				
 				c = a / 2
 				c *= 2
+				e = a
 				IF c = a//IS a AN EVEN NUMBER?
 					x = car_size_x
-					
-					temp_float =# a
-					temp_float *= car_size_y
-					temp_float *= -1.0
-					y = temp_float
-
 				ELSE
 					x = half_size_x
-					
-					e = a - 1
-					temp_float =# e
-					temp_float *= car_size_y
-					temp_float *= -1.0
-					y = temp_float
-
+					e -= 1
 				ENDIF
+					
+					y =# e
+					y *= car_size_y
+					y *= -1.0
+
 				if is_car_dead stored_car
 					if show_race_selection = false
 						if race_selection = CESAR_RACE
@@ -1195,10 +1213,17 @@ case CREATE_START_LINE
 					//if race_selection = BADLAND_RACE1
 					if race_selection = BADLAND_RACE2
 						ADD_VEHICLE_MOD racers_car[playaz] wheel_or1 temp_int
+						// FIXEDGROVE: START - change the colours to match the cutscene
+						if show_race_selection = FALSE
+							CHANGE_CAR_COLOUR racers_car[playaz] 92 1
+						endif
+						// FIXEDGROVE: END
 					endif
-					if not racers_car_colour1[0] = -1
-						CHANGE_CAR_COLOUR racers_car[playaz] racers_car_colour1[playaz] racers_car_colour2[playaz]
-					endif
+					if a < 6 // FIXEDGROVE: only the first 6 because that's the array length
+						if not racers_car_colour1[a] = -1 // FIXEDGROVE: changed from [0] to [a]
+							CHANGE_CAR_COLOUR racers_car[playaz] racers_car_colour1[playaz] racers_car_colour2[playaz]
+						endif
+					endif // FIXEDGROVE
 					WARP_CHAR_INTO_CAR scplayer	racers_car[playaz]
 				ENDIf
 				SET_VEHICLE_AREA_VISIBLE racers_car[playaz] interior_race
@@ -1418,6 +1443,7 @@ case MAIN_RACE_LOOP_B
 							IF out_of_car_flag = 1
 								CLEAR_THIS_PRINT RACES21
 								REMOVE_BLIP	first_blip
+								REMOVE_BLIP	second_blip // FIXEDGROVE
 								racer_cp_z[a] -= 1000.0
 								if interior_race = 0
 									c = 0
@@ -1429,45 +1455,48 @@ case MAIN_RACE_LOOP_B
 										ENDIF
 										++ c
 									ENDWHILE
-									ADD_BLIP_FOR_COORD racer_cp_x[a] racer_cp_y[a] racer_cp_z[a] first_blip
-									CHANGE_BLIP_COLOUR first_blip RED
-									CHANGE_BLIP_DISPLAY first_blip BLIP_ONLY
-									CHANGE_BLIP_SCALE first_blip 3
 									IF cpcounter[a] = total_checkpoints_minus_1
 									AND lap_cpcounter[a] = total_laps_minus_1
 										if checkpoint_type = checkpoint_torus
-											temp_int = cpcounter[a]
-											-- temp_int
+											temp_int = cpcounter[a] - 1
 											IF temp_int < 0
 												temp_int = 0
 											ENDIF
+
 											CREATE_CHECKPOINT checkpoint_type racer_cp_x[a] racer_cp_y[a] racer_cp_z[a] checkpoints_x[temp_int]	checkpoints_y[temp_int]	checkpoints_z[temp_int] checkpoint_size cp_marker
+
+											GOSUB race_add_second_blip // FIXEDGROVE: added blip for checkpoint ahead
 										else
 											CREATE_CHECKPOINT CHECKPOINT_ENDTUBE racer_cp_x[a] racer_cp_y[a] racer_cp_z[a] 0.0 0.0 0.0 6.0 cp_marker
 										endif
 									ELSE
-										temp_int = cpcounter[a]
-										++ temp_int
+										temp_int = cpcounter[a] + 1
 										IF cpcounter[a] = total_checkpoints_minus_1
 											temp_int = 1
 										ENDIF
 										CREATE_CHECKPOINT checkpoint_type racer_cp_x[a] racer_cp_y[a] racer_cp_z[a] checkpoints_x[temp_int]	checkpoints_y[temp_int]	checkpoints_z[temp_int] checkpoint_size cp_marker
+
+										GOSUB race_add_second_blip // FIXEDGROVE: added blip for checkpoint ahead
 									ENDIF
+									GOSUB race_add_first_blip // FIXEDGROVE: moved this after the second blip to appear over it
 								endif
 								out_of_car_flag = 0
 							ENDIF
 						ELSE
 							IF out_of_car_flag = 0
 								DELETE_CHECKPOINT cp_marker
-								REMOVE_BLIP	first_blip
+								IF DOES_BLIP_EXIST first_blip
+									CHANGE_BLIP_SCALE first_blip 1
+								ENDIF
+								REMOVE_BLIP	second_blip // FIXEDGROVE: switched from first to second
 								c = 0
 								temp_int = total_racers - 1
 								WHILE c < temp_int
 									REMOVE_BLIP	racer_blip[c]
 									++ c
 								ENDWHILE
-								ADD_BLIP_FOR_CAR racers_car[playaz] first_blip
-								SET_BLIP_AS_FRIENDLY first_blip TRUE
+								ADD_BLIP_FOR_CAR racers_car[playaz] second_blip
+								SET_BLIP_AS_FRIENDLY second_blip TRUE
 								racer_cp_z[a] += 1000.0
 								LVAR_INT out_of_car_timer
 								out_of_car_timer = game_timer + 25400
@@ -1479,22 +1508,13 @@ case MAIN_RACE_LOOP_B
 								seconds = 0
 							ENDIF
 							IF out_of_car_timer < game_timer
-								PRINT_NOW RACES20 5000 1//~r~You have been disqualified for leaving your car.
-								if show_race_selection = false
-									PRINT_BIG M_FAIL 3000 1
-								endif
-								if show_race_selection = false
-									if race_selection = CESAR_RACE
-										failed_cesar_race = 1
-									endif
-								endif
-								RETURN
+								$race_text_to_use = &RACES20//~r~You have been disqualified for leaving your car.
+								GOTO race_disqualify_left_car
 							ENDIF
-							if seconds = 1
 								ADD_NEXT_MESSAGE_TO_PREVIOUS_BRIEFS	FALSE
+							if seconds = 1
 								PRINT_WITH_NUMBER_NOW RACE_21 seconds 200 1	//You have ~1~ second to return to your car.
 							else
-								ADD_NEXT_MESSAGE_TO_PREVIOUS_BRIEFS	FALSE
 								PRINT_WITH_NUMBER_NOW RACES21 seconds 200 1	//You have ~1~ seconds to return to your car.
 							endif
 						ENDIF
@@ -1503,31 +1523,17 @@ case MAIN_RACE_LOOP_B
 							IF IS_CHAR_IN_ANY_CAR scplayer
 								STORE_CAR_CHAR_IS_IN_NO_SAVE scplayer stored_car
 								IF NOT stored_car =	racers_car[playaz]
-									PRINT_NOW RACES24 5000 1//~r~You have been disqualified for destroying your car.
-									if show_race_selection = false
-										PRINT_BIG M_FAIL 3000 1
-									endif
-									if show_race_selection = false
-										if race_selection = CESAR_RACE
-											failed_cesar_race = 1
-										endif
-									endif
-									RETURN
+									GOTO race_disqualify_destroyed_car
 								ENDIF
 							ELSE
-								PRINT_NOW RACES24 5000 1//~r~You have been disqualified for destroying your car.
-								if show_race_selection = false
-									PRINT_BIG M_FAIL 3000 1
-								endif
-								if show_race_selection = false
-									if race_selection = CESAR_RACE
-										failed_cesar_race = 1
-									endif
-								endif
-								RETURN
+								GOTO race_disqualify_destroyed_car
 							ENDIF
 						ELSE
-							PRINT_NOW RACES24 5000 1//~r~You have been disqualified for destroying your car.
+							race_disqualify_destroyed_car:
+							$race_text_to_use = &RACES24//~r~You have been disqualified for destroying your car.
+
+							race_disqualify_left_car:
+							PRINT_NOW $race_text_to_use 5000 1
 							if show_race_selection = false
 								PRINT_BIG M_FAIL 3000 1
 							endif
@@ -1593,10 +1599,8 @@ case MAIN_RACE_LOOP_B
 																TURN_CAR_TO_FACE_COORD racers_car[a] checkpoints_x[temp_int] checkpoints_y[temp_int]
 																set_car_forward_speed racers_car[a] 20.0
 															ENDIF
-															racer_out_car_timer[a] = 0
-														else
-															racer_out_car_timer[a] = 0
 														ENDIF
+															racer_out_car_timer[a] = 0
 													else
 														racer_out_car_timer[a] = 0
 													ENDIF
@@ -1801,36 +1805,38 @@ case MAIN_RACE_LOOP_B
 					IF NOT racer_cp_z[a] = 99999.0
 						//ADD NEXT BLIP AND CHECKPOINT FOR PLAYER
 						if interior_race = 0
-							ADD_BLIP_FOR_COORD racer_cp_x[a] racer_cp_y[a] racer_cp_z[a] first_blip
-							CHANGE_BLIP_COLOUR first_blip RED
-							CHANGE_BLIP_DISPLAY first_blip BLIP_ONLY
-							CHANGE_BLIP_SCALE first_blip 3
 							DELETE_CHECKPOINT cp_marker
 						endif	
 						IF cpcounter[a] = total_checkpoints_minus_1
 						AND lap_cpcounter[a] = total_laps_minus_1
 							if checkpoint_type = checkpoint_torus
-								temp_int = cpcounter[a]
-								-- temp_int
+								temp_int = cpcounter[a] - 1
 								IF temp_int < 0
 									temp_int = 0
 								ENDIF
+
 								CREATE_CHECKPOINT checkpoint_type racer_cp_x[a] racer_cp_y[a] racer_cp_z[a] checkpoints_x[temp_int]	checkpoints_y[temp_int]	checkpoints_z[temp_int] checkpoint_size cp_marker
+
+								GOSUB race_add_second_blip // FIXEDGROVE: added blip for checkpoint ahead
 							else
 								CREATE_CHECKPOINT CHECKPOINT_ENDTUBE racer_cp_x[a] racer_cp_y[a] racer_cp_z[a] 0.0 0.0 0.0 6.0 cp_marker
 							endif
 						ELSE
 							if interior_race = 0
-								temp_int = cpcounter[a]
-								++ temp_int
+								temp_int = cpcounter[a] + 1
 								IF cpcounter[a] = total_checkpoints_minus_1
 									temp_int = 1
 								ENDIF
 								
 								LVAR_INT cp_marker
 								CREATE_CHECKPOINT checkpoint_type racer_cp_x[a] racer_cp_y[a] racer_cp_z[a] checkpoints_x[temp_int]	checkpoints_y[temp_int]	checkpoints_z[temp_int] checkpoint_size cp_marker
+
+								GOSUB race_add_second_blip // FIXEDGROVE: added blip for checkpoint ahead
 							ENDIF
 						ENDIF
+						if interior_race = 0
+							GOSUB race_add_first_blip // FIXEDGROVE: moved this after the second blip to appear over it
+						endif
 					ENDIF
 				ELSE
 					IF NOT racer_cp_z[a] = 99999.0 //STOP WINNING RACERS FROM GOING ANYWHERE
@@ -1982,17 +1988,19 @@ case MAIN_RACE_LOOP_B
 
 		SET_TEXT_SCALE x_hud_scale[1] y_hud_scale[1]
 		IF display_hud_position = 1
-			DISPLAY_TEXT x_hud_pos[1] y_hud_pos[1] ST
+			$race_text_to_use = &ST
+		ELSE
+			IF display_hud_position = 2
+				$race_text_to_use = &ND
+			ELSE
+				IF display_hud_position = 3
+					$race_text_to_use = &RD
+				ELSE
+					$race_text_to_use = &TH
+				ENDIF
+			ENDIF
 		ENDIF
-		IF display_hud_position = 2
-			DISPLAY_TEXT x_hud_pos[1] y_hud_pos[1] ND
-		ENDIF
-		IF display_hud_position = 3
-			DISPLAY_TEXT x_hud_pos[1] y_hud_pos[1] RD
-		ENDIF
-		IF display_hud_position > 3
-			DISPLAY_TEXT x_hud_pos[1] y_hud_pos[1] TH
-		ENDIF
+			DISPLAY_TEXT x_hud_pos[1] y_hud_pos[1] $race_text_to_use
 		
 		GOSUB setup_text_cprace 
 		IF got_a_best_position = 1
@@ -2030,10 +2038,11 @@ case MAIN_RACE_LOOP_B
 		SET_TEXT_SCALE x_hud_scale[4] y_hud_scale[4]
 
 		IF seconds > 9
-			DISPLAY_TEXT_WITH_2_NUMBERS x_hud_pos[4] y_hud_pos[4] TIME mins seconds
+			$race_text_to_use = &TIME
 		ELSE
-			DISPLAY_TEXT_WITH_2_NUMBERS x_hud_pos[4] y_hud_pos[4] TIME_0 mins seconds
+			$race_text_to_use = &TIME_0
 		ENDIF
+			DISPLAY_TEXT_WITH_2_NUMBERS x_hud_pos[4] y_hud_pos[4] $race_text_to_use mins seconds
 
 	ENDIF
 	IF race_selection = BADLAND_RACE1
@@ -2126,16 +2135,19 @@ case RACE_ENDED
 		x_hud_scale[1] = x_hud_scale[2]
 	endif
 	
+		y =	y_hud_pos[0]
+
 	if total_racers = 1
-		y =	y_hud_pos[0] + 25.0
-		DRAW_WINDOW x_hud_pos[0] y x_hud_scale[0] y_hud_scale[0] dummy SWIRLS_BOTH  // You Have Won!
+		y += 25.0
+		$race_text_to_use = &dummy  // You Have Won!
 	else
 		IF display_hud_position = 1
-			DRAW_WINDOW x_hud_pos[0] y_hud_pos[0] x_hud_scale[0] y_hud_scale[0] RACES18 SWIRLS_BOTH  // Winner!
+			$race_text_to_use = &RACES18  // Winner!
 		ELSE
-			DRAW_WINDOW x_hud_pos[0] y_hud_pos[0] x_hud_scale[0] y_hud_scale[0] RACES_8 SWIRLS_BOTH  // Loser!
+			$race_text_to_use = &RACES_8  // Loser!
 		ENDIF
 	ENDIF
+		DRAW_WINDOW x_hud_pos[0] y x_hud_scale[0] y_hud_scale[0] $race_text_to_use SWIRLS_BOTH
 	
 	if total_racers > 1
 		GOSUB setup_text_cprace
@@ -2143,10 +2155,11 @@ case RACE_ENDED
 		SET_TEXT_SCALE x_hud_scale[1] y_hud_scale[1]
 		
 		IF got_a_best_position = 1
-			DISPLAY_TEXT x_hud_pos[1] y_hud_pos[1] TOP_POS 	// New Best Position
+			$race_text_to_use = &TOP_POS 	// New Best Position
 		else
-			DISPLAY_TEXT x_hud_pos[1] y_hud_pos[1] RACES30	// Position
+			$race_text_to_use = &RACES30	// Position
 		ENDIF
+			DISPLAY_TEXT x_hud_pos[1] y_hud_pos[1] $race_text_to_use
 		
 		GOSUB setup_text_cprace
 		SET_TEXT_RIGHT_JUSTIFY ON
@@ -2154,20 +2167,19 @@ case RACE_ENDED
 		SET_TEXT_COLOUR 180 180 180 255
 		
 		IF display_hud_position = 1
-			DISPLAY_TEXT x_hud_pos[2] y_hud_pos[1] RACES26  // 1ST
+			$race_text_to_use = &RACES26  // 1ST
+		ELSE
+			IF display_hud_position = 2
+				$race_text_to_use = &RACES27  // 2ND
+			ELSE
+				IF display_hud_position = 3
+					$race_text_to_use = &RACES28  // 3RD
+				ELSE
+					$race_text_to_use = &RACES29  // ~1~TH
+				ENDIF
+			ENDIF
 		ENDIF
-		
-		IF display_hud_position = 2
-			DISPLAY_TEXT x_hud_pos[2] y_hud_pos[1] RACES27  // 2ND
-		ENDIF
-		
-		IF display_hud_position = 3
-			DISPLAY_TEXT x_hud_pos[2] y_hud_pos[1] RACES28  // 3RD
-		ENDIF
-		
-		IF display_hud_position > 3
-			DISPLAY_TEXT_WITH_NUMBER x_hud_pos[2] y_hud_pos[1] RACES29 display_hud_position  // ~1~TH
-		ENDIF
+			DISPLAY_TEXT_WITH_NUMBER x_hud_pos[2] y_hud_pos[1] $race_text_to_use display_hud_position
 	ENDIF
 
 	GOSUB setup_text_cprace
@@ -2175,10 +2187,11 @@ case RACE_ENDED
 	SET_TEXT_SCALE x_hud_scale[1] y_hud_scale[1]
 	
 	IF got_a_best_time = 1
-		DISPLAY_TEXT x_hud_pos[1] y_hud_pos[3] TOPTIME	// New Best Time
+		$race_text_to_use = &TOPTIME	// New Best Time
 	else
-		DISPLAY_TEXT x_hud_pos[1] y_hud_pos[3] RACES31	// Time
+		$race_text_to_use = &RACES31	// Time
 	ENDIF
+		DISPLAY_TEXT x_hud_pos[1] y_hud_pos[3] $race_text_to_use
 	
 
 	mins = race_timer_temp / 60
@@ -2190,10 +2203,11 @@ case RACE_ENDED
 	SET_TEXT_COLOUR 180 180 180 255
 	
 	IF seconds > 9
-		DISPLAY_TEXT_WITH_2_NUMBERS x_hud_pos[2] y_hud_pos[3] TIME mins seconds//  ~1~:~1~
+		$race_text_to_use = &TIME //  ~1~:~1~
 	ELSE
-		DISPLAY_TEXT_WITH_2_NUMBERS x_hud_pos[2] y_hud_pos[3] TIME_0 mins seconds//  ~1~:0~1~
+		$race_text_to_use = &TIME_0 //  ~1~:0~1~
 	ENDIF
+		DISPLAY_TEXT_WITH_2_NUMBERS x_hud_pos[2] y_hud_pos[3] $race_text_to_use mins seconds
 
 	IF game_timer > races_timer
 		RETURN
@@ -2204,6 +2218,21 @@ endswitch
 
 GOTO mission_cprace_loop
 
+race_add_first_blip:
+	REMOVE_BLIP first_blip
+	ADD_BLIP_FOR_COORD racer_cp_x[a] racer_cp_y[a] racer_cp_z[a] first_blip
+	CHANGE_BLIP_COLOUR first_blip RED
+	CHANGE_BLIP_DISPLAY first_blip BLIP_ONLY
+	CHANGE_BLIP_SCALE first_blip 3
+RETURN
+
+race_add_second_blip:
+	REMOVE_BLIP second_blip
+	ADD_BLIP_FOR_COORD checkpoints_x[temp_int]	checkpoints_y[temp_int]	checkpoints_z[temp_int] second_blip
+	CHANGE_BLIP_COLOUR second_blip RED
+	CHANGE_BLIP_DISPLAY second_blip BLIP_ONLY
+	CHANGE_BLIP_SCALE second_blip 1
+RETURN
 
 race_coords:
 
@@ -2269,7 +2298,6 @@ racer_model[1] = WMYCLOT
 racer_model[2] = CWFYHB
 racer_model[3] = BIKERB
 racer_model[4] = SPECIAL01
-racer_model[5] = MALE01
 
 racers_car_model[0] = MAJESTIC
 racers_car_model[1] = REMINGTN
@@ -2339,12 +2367,6 @@ checkpoints_z[10] = checkpoints_z[0]
 total_checkpoints = 11
 
 total_racers = 6
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
 racers_car_model[0] = PCJ600
 racers_car_model[1] = FCR900
 racers_car_model[2] = NRG500
@@ -2435,12 +2457,6 @@ checkpoints_z[18] = checkpoints_z[0]
 total_checkpoints = 19
 
 total_racers = 6
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
 racers_car_model[0] = PCJ600
 racers_car_model[1] = FCR900
 racers_car_model[2] = NRG500
@@ -2531,12 +2547,6 @@ checkpoints_z[18] = checkpoints_z[0]
 total_checkpoints = 19
 
 total_racers = 6
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
 racers_car_model[0] = PCJ600
 racers_car_model[1] = FCR900
 racers_car_model[2] = NRG500
@@ -2634,12 +2644,6 @@ checkpoints_z[20] = checkpoints_z[0]
 total_checkpoints = 21
 
 total_racers = 6
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
 racers_car_model[0] = URANUS   ///thiss
 racers_car_model[1] = WINDSOR
 racers_car_model[2] = BLISTAC
@@ -2767,12 +2771,6 @@ total_checkpoints = 23
 
 
 total_racers = 6
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
 racers_car_model[0] = BANSHEE
 racers_car_model[1] = BULLET
 racers_car_model[2] = BUFFALO
@@ -2896,18 +2894,12 @@ checkpoints_z[26] = checkpoints_z[0]
 total_checkpoints = 27
 
 total_racers = 4
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
 racers_car_model[0] = TURISMO
 racers_car_model[1] = BANSHEE
 racers_car_model[2] = CHEETAH
 racers_car_model[3] = BULLET
-racers_car_model[4] = TURISMO
-racers_car_model[5] = INFERNUS
+//racers_car_model[4] = TURISMO
+//racers_car_model[5] = INFERNUS
 gosub get_random_racer_models
 break
 
@@ -3043,7 +3035,6 @@ total_racers = 4
 racer_model[0] = WMYST
 racer_model[1] = WMYBMX
 racer_model[2] = SPECIAL01
-racer_model[3] = MALE01
 racers_car_model[0] = STALLION
 racers_car_model[1] = SABRE
 racers_car_model[2] = FORTUNE
@@ -3198,7 +3189,6 @@ total_racers = 4
 racer_model[0] = WMYST
 racer_model[1] = WMYBMX
 racer_model[2] = special01
-racer_model[3] = MALE01
 racers_car_model[0] = ELEGY // FIXEDGROVE: was ZR350
 racers_car_model[1] = SULTAN
 racers_car_model[2] = ZR350 // FIXEDGROVE: was ELEGY
@@ -3293,18 +3283,9 @@ total_checkpoints = 19
 
 
 total_racers = 6
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
-racers_car_model[0] = SANCHEZ
-racers_car_model[1] = SANCHEZ
-racers_car_model[2] = SANCHEZ
-racers_car_model[3] = SANCHEZ
-racers_car_model[4] = SANCHEZ
-racers_car_model[5] = SANCHEZ
+REPEAT 6 i
+racers_car_model[i] = SANCHEZ
+ENDREPEAT
 gosub get_random_racer_models
 break
 
@@ -3393,18 +3374,9 @@ checkpoints_z[19] = 11.1951
 total_checkpoints = 20
 
 total_racers = 6
-racer_model[0] = male01
-racer_model[1] = male01
-racer_model[2] = male01
-racer_model[3] = male01
-racer_model[4] = male01
-racer_model[5] = male01
-racers_car_model[0] = bandito 
-racers_car_model[1] = bandito 
-racers_car_model[2] = bandito 
-racers_car_model[3] = bandito 
-racers_car_model[4] = bandito 
-racers_car_model[5] = bandito 
+REPEAT 6 i
+racers_car_model[i] = bandito 
+ENDREPEAT
 gosub get_random_racer_models
 break
 
@@ -3477,18 +3449,9 @@ checkpoints_z[15] = checkpoints_z[0]
 total_checkpoints = 16
 
 total_racers = 6
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
-racers_car_model[0] = kart
-racers_car_model[1] = kart
-racers_car_model[2] = kart
-racers_car_model[3] = kart
-racers_car_model[4] = kart
-racers_car_model[5] = kart
+REPEAT 6 i
+racers_car_model[i] = kart
+ENDREPEAT
 gosub get_random_racer_models
 break
 
@@ -3637,12 +3600,6 @@ total_checkpoints = 16
 
 total_racers = 6
 lvar_int racer_model[16]
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
 lvar_int racers_car_model[16]
 racers_car_model[0] = JESTER
 racers_car_model[1] = CLUB
@@ -3824,12 +3781,6 @@ checkpoints_z[40] = 6.8376
 total_checkpoints = 41
 
 total_racers = 6
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
 racers_car_model[0] = BUFFALO
 racers_car_model[1] = SULTAN
 racers_car_model[2] = SUPERGT
@@ -4015,12 +3966,6 @@ total_checkpoints = 42
 
 total_racers = 6
 
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
 racers_car_model[0] = TURISMO
 racers_car_model[1] = CHEETAH
 racers_car_model[2] = INFERNUS
@@ -4144,12 +4089,6 @@ checkpoints_z[26] = 5.7420
 total_checkpoints = 27
 
 total_racers = 6
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
 racers_car_model[0] = TURISMO
 racers_car_model[1] = CHEETAH
 racers_car_model[2] = INFERNUS
@@ -4266,12 +4205,6 @@ checkpoints_z[24] = checkpoints_z[0]
 total_checkpoints = 25
 
 total_racers = 6
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
 racers_car_model[0] = PCJ600
 racers_car_model[1] = FCR900
 racers_car_model[2] = NRG500
@@ -4594,12 +4527,6 @@ checkpoints_z[26] = checkpoints_z[0]
 total_checkpoints = 27
 
 total_racers = 6
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
 racers_car_model[0] = PCJ600
 racers_car_model[1] = FCR900
 racers_car_model[2] = NRG500
@@ -4699,12 +4626,6 @@ total_checkpoints = 21
 
 total_racers = 6
 
-racer_model[0] = male01
-racer_model[1] = male01
-racer_model[2] = male01
-racer_model[3] = male01
-racer_model[4] = male01
-racer_model[5] = male01
 
 racers_car_model[0] = TURISMO 
 racers_car_model[1] = ELEGY 
@@ -4862,14 +4783,7 @@ checkpoints_z[34] = 54.6357
 total_checkpoints = 35
 
 total_racers = 1
-racer_model[0] = male01
-racer_model[1] = male01
-racer_model[2] = male01
-racer_model[3] = male01
 racers_car_model[0] = rustler 
-racers_car_model[1] = rustler 
-racers_car_model[2] = rustler 
-racers_car_model[3] = rustler 
 checkpoint_type = CHECKPOINT_TORUS 
 break
 
@@ -5128,14 +5042,7 @@ checkpoints_z[61] = 38.0629
 total_checkpoints = 62
 
 total_racers = 1
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
 racers_car_model[0] = STUNT 
-racers_car_model[1] = STUNT 
-racers_car_model[2] = STUNT 
-racers_car_model[3] = STUNT 
 checkpoint_type = CHECKPOINT_TORUS 
 break
 
@@ -5426,14 +5333,7 @@ checkpoints_z[69] = 51.0040
 total_checkpoints = 70
 
 total_racers = 1
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
 racers_car_model[0] = hydra 
-racers_car_model[1] = hydra 
-racers_car_model[2] = hydra 
-racers_car_model[3] = hydra 
 checkpoint_type = CHECKPOINT_TORUS
 break
 
@@ -5550,14 +5450,7 @@ checkpoints_z[26] = 66.2347
 total_checkpoints = 27
 
 total_racers = 1
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
 racers_car_model[0] = MAVERICK
-racers_car_model[1] = MAVERICK
-racers_car_model[2] = MAVERICK
-racers_car_model[3] = MAVERICK
 checkpoint_type = CHECKPOINT_TORUS 
 break
 
@@ -5673,14 +5566,7 @@ checkpoints_z[26] = 20.7763
 total_checkpoints = 27
 
 total_racers = 1
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
 racers_car_model[0] = vcnmav
-racers_car_model[1] = vcnmav
-racers_car_model[2] = vcnmav
-racers_car_model[3] = vcnmav
 checkpoint_type = CHECKPOINT_TORUS 
 break
 
@@ -5800,14 +5686,7 @@ checkpoints_z[27] = 28.3338
 total_checkpoints = 28
 
 total_racers = 1
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
 racers_car_model[0] = hunter
-racers_car_model[1] = hunter
-racers_car_model[2] = hunter
-racers_car_model[3] = hunter
 checkpoint_type = CHECKPOINT_TORUS 
 break
 
@@ -5898,22 +5777,6 @@ interior_race = 7
 total_laps = 12
 total_racers = 12
 
-racer_model[0] = MALE01
-racer_model[1] = MALE01
-racer_model[2] = MALE01
-racer_model[3] = MALE01
-racer_model[4] = MALE01
-racer_model[5] = MALE01
-racer_model[6] = MALE01
-racer_model[7] = MALE01
-racer_model[8] = MALE01
-racer_model[9] = MALE01
-racer_model[10] = MALE01
-racer_model[11] = MALE01
-racer_model[12] = MALE01
-racer_model[13] = MALE01
-racer_model[14] = MALE01
-racer_model[15] = MALE01
 racers_car_model[0] = HOTRINB
 racers_car_model[1] = HOTRINA
 racers_car_model[2] = HOTRING
@@ -6079,28 +5942,10 @@ racer_model[7] = SWMYCR
 racer_model[8] = MALE01
 racer_model[9] = WMYCR
 racer_model[10] = DWMYLC1
-racer_model[11] = MALE01
-racer_model[12] = MALE01
-racer_model[13] = MALE01
-racer_model[14] = MALE01
-racer_model[15] = MALE01
 
-racers_car_model[0] = sanchez
-racers_car_model[1] = sanchez
-racers_car_model[2] = sanchez
-racers_car_model[3] = sanchez
-racers_car_model[4] = sanchez
-racers_car_model[5] = sanchez
-racers_car_model[6] = sanchez
-racers_car_model[7] = sanchez
-racers_car_model[8] = sanchez
-racers_car_model[9] = sanchez
-racers_car_model[10] = sanchez
-racers_car_model[11] = sanchez
-racers_car_model[12] = sanchez
-racers_car_model[13] = sanchez
-racers_car_model[14] = sanchez
-racers_car_model[15] = sanchez
+REPEAT 16 i
+racers_car_model[i] = sanchez
+ENDREPEAT
 break
 endswitch
 return
@@ -6744,6 +6589,7 @@ if race_audio_flag = 1
 endif
 
 return
+/*
 return
 return
 temp_float = 0.0
@@ -6752,7 +6598,7 @@ temp_float = 0.0
 return
 return
 return
-
+*/
 
 mission_cleanup_cprace://////////////////////////////////////////
 
@@ -6774,27 +6620,20 @@ OR exit_mode = 3
 				heading = 353.1771 
 			endif
 		else
-			if menu_mode = LA_RACES
+			switch menu_mode
+			case LA_RACES
 				x = traceX[menu_mode]
 				y = traceY[menu_mode] + 4.0
 				heading = 180.0
-			endif
-			if menu_mode = SF_RACES
+			break
+			case SF_RACES
+			case LV_RACES
+			case AIR_RACES
 				x = traceX[menu_mode] + 4.0
 				y = traceY[menu_mode]
 				heading = 90.0
-			endif
-			if menu_mode = LV_RACES
-			or menu_mode = AIR_RACES
-				x = traceX[menu_mode] + 4.0
-				y = traceY[menu_mode]
-				heading = 90.0
-			endif
-//			if menu_mode = AIR_RACES
-//				x = traceX[menu_mode] + 4.0
-//				y = traceY[menu_mode]
-//				heading = 90.0
-//			endif
+			break
+			endswitch
 			IF not exit_mode = 1
 				x = traceX[menu_mode]
 				y = traceY[menu_mode]
@@ -6842,7 +6681,7 @@ MARK_CHAR_AS_NO_LONGER_NEEDED race_passenger
 MARK_CHAR_AS_NO_LONGER_NEEDED flag_girl
 a = 0
 WHILE a < 11
-	MARK_CHAR_AS_NO_LONGER_NEEDED spectator[10]
+	MARK_CHAR_AS_NO_LONGER_NEEDED spectator[a] // FIXEDGROVE: changed from [10] to [a]
 	++ a
 ENDWHILE
 
@@ -6854,6 +6693,7 @@ ENDIF
 
 
 REMOVE_BLIP	first_blip
+REMOVE_BLIP	second_blip // FIXEDGROVE
 DELETE_CHECKPOINT cp_marker
 DELETE_OBJECT flag_object
 

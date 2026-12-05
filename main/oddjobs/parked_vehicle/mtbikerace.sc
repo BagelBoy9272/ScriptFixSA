@@ -760,13 +760,13 @@ WHILE NOT HAS_CAR_RECORDING_BEEN_LOADED 829
 	WAIT 0
 ENDWHILE
 
-CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_mtbikerace[a] racer_cp_y_mtbikerace[a] racer_cp_z_mtbikerace[a] second_cp_mtbikeracex second_cp_mtbikeracey second_cp_mtbikeracez 6.0 cp_marker_mtbikerace
-DELETE_CHECKPOINT cp_marker_mtbikerace
-
-
-
 GOTO mtbikerace_start
 
+
+
+
+CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_mtbikerace[a] racer_cp_y_mtbikerace[a] racer_cp_z_mtbikerace[a] second_cp_mtbikeracex second_cp_mtbikeracey second_cp_mtbikeracez 6.0 cp_marker_mtbikerace
+DELETE_CHECKPOINT cp_marker_mtbikerace
 
 
 
@@ -838,8 +838,13 @@ ENDWHILE
 
 //PRINT_NOW BIK1_1 5000 1 //"~g~Get a fast car and get to the starting grid."
 
-LVAR_INT	first_blip_mtbikerace 
+LVAR_INT	first_blip_mtbikerace second_blip_mtbikerace // FIXEDGROVE: added second_blip_mtbikerace
+LVAR_TEXT_LABEL race_text_to_use // FIXEDGROVE
+
+GOTO dont_make_the_blips_mtbike // FIXEDGROVE
 ADD_BLIP_FOR_COORD checkpoints_mtbike_x[0] checkpoints_mtbike_y[0] checkpoints_mtbike_z[0] first_blip_mtbikerace
+ADD_BLIP_FOR_COORD checkpoints_mtbike_x[0] checkpoints_mtbike_y[0] checkpoints_mtbike_z[0] second_blip_mtbikerace // FIXEDGROVE
+dont_make_the_blips_mtbike: // FIXEDGROVE
 
 LVAR_INT race_flag_mtbikerace
 LVAR_INT playaz_mtbikerace
@@ -909,24 +914,20 @@ IF race_flag_mtbikerace = 2
 	WHILE a < total_mtbikerace
 		c = a / 2
 		c *= 2
+		e = a
 		IF c = a//IS a AN EVEN NUMBER?
 			x = 2.0
-			
-			e = a * 4
-			temp_float =# e
-			temp_float *= -3.0
-			y = temp_float
-
+			temp_float = -3.0
 		ELSE
 			x = -2.0
-			
-			e = a - 1
-			e *= 4
-			temp_float =# e
-			temp_float *= -1.2
-			y = temp_float
-
+			e -= 1
+			temp_float = -1.2
 		ENDIF
+			
+			e *= 4
+			y =# e
+			y *= temp_float
+
 		GET_OFFSET_FROM_CAR_IN_WORLD_COORDS stored_bike_mtbikerace x y z x y z
 		GET_CAR_HEADING	stored_bike_mtbikerace heading_mtbikerace
 		z = checkpoints_mtbike_z[0]
@@ -1552,14 +1553,7 @@ IF race_flag_mtbikerace > 6
 					IF NOT IS_CAR_DEAD racers_mtbike[playaz_mtbikerace]
 						IF NOT IS_CHAR_IN_CAR scplayer racers_mtbike[playaz_mtbikerace]
 							IF out_of_car_flag_mtbike = 0
-								DELETE_CHECKPOINT cp_marker_mtbikerace
-								REMOVE_BLIP	first_blip_mtbikerace 
-
-								IF NOT IS_CAR_DEAD racers_mtbike[playaz_mtbikerace]
-							  		ADD_BLIP_FOR_CAR racers_mtbike[playaz_mtbikerace] first_blip_mtbikerace
-									SET_BLIP_AS_FRIENDLY first_blip_mtbikerace TRUE
-								ENDIF
-								stored_checkpoint_when_not_on_bike = a
+								GOSUB mtbike_add_out_of_car_blip
 
 								racer_cp_y_mtbikerace[a] += 1000.0
 		  
@@ -1578,13 +1572,10 @@ IF race_flag_mtbikerace > 6
 								RETURN
 							ENDIF
 							
-							IF seconds = 1
 								ADD_NEXT_MESSAGE_TO_PREVIOUS_BRIEFS FALSE
-
+							IF seconds = 1
 								PRINT_WITH_NUMBER_NOW RACE_51 seconds 200 1	//You have ~1~ second to return to your car.
 							ELSE
-								ADD_NEXT_MESSAGE_TO_PREVIOUS_BRIEFS FALSE
-
 								PRINT_WITH_NUMBER_NOW RACES50 seconds 200 1	//You have ~1~ seconds to return to your car.
 							ENDIF
 
@@ -1662,23 +1653,24 @@ IF race_flag_mtbikerace > 6
 								racer_cp_y_mtbikerace[a] -= 1000.0
 								c = 0
 								temp_int_mtbikerace = total_racers_mtbikerace - 1
-								ADD_BLIP_FOR_COORD racer_cp_x_mtbikerace[stored_checkpoint_when_not_on_bike] racer_cp_y_mtbikerace[stored_checkpoint_when_not_on_bike] racer_cp_z_mtbikerace[stored_checkpoint_when_not_on_bike] first_blip_mtbikerace
-								CHANGE_BLIP_COLOUR first_blip_mtbikerace RED
-								CHANGE_BLIP_DISPLAY first_blip_mtbikerace BLIP_ONLY
-								CHANGE_BLIP_SCALE first_blip_mtbikerace 3
 								IF cpcounter_mtbikerace[stored_checkpoint_when_not_on_bike] = total_checkpoints_mtbike_mtbikerace_minus_1
 							   //	AND lap_cpcounter[a] = total_laps_minus_1
 									CREATE_CHECKPOINT CHECKPOINT_ENDTUBE racer_cp_x_mtbikerace[stored_checkpoint_when_not_on_bike] racer_cp_y_mtbikerace[stored_checkpoint_when_not_on_bike] racer_cp_z_mtbikerace[stored_checkpoint_when_not_on_bike] 0.0 0.0 0.0 6.0 cp_marker_mtbikerace
 								ELSE
-									temp_int_mtbikerace = cpcounter_mtbikerace[stored_checkpoint_when_not_on_bike]
-									++ temp_int_mtbikerace
+									temp_int_mtbikerace = cpcounter_mtbikerace[stored_checkpoint_when_not_on_bike] + 1
 									
 									IF cpcounter_mtbikerace[stored_checkpoint_when_not_on_bike] = total_checkpoints_mtbike_mtbikerace_minus_1
 										temp_int_mtbikerace = 1
 									ENDIF
 
 									CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_mtbikerace[stored_checkpoint_when_not_on_bike] racer_cp_y_mtbikerace[stored_checkpoint_when_not_on_bike] racer_cp_z_mtbikerace[stored_checkpoint_when_not_on_bike] second_cp_mtbikeracex second_cp_mtbikeracey second_cp_mtbikeracez 6.0 cp_marker_mtbikerace
+
+									GOSUB mtbike_add_second_blip // FIXEDGROVE: added blip for checkpoint ahead
 								ENDIF
+								// FIXEDGROVE: START - moved this after the second blip to appear over it
+								i = stored_checkpoint_when_not_on_bike
+								GOSUB mtbike_add_first_blip
+								// FIXEDGROVE: END
 								out_of_car_flag_mtbike = 0
 							ENDIF
 
@@ -1746,21 +1738,19 @@ IF race_flag_mtbikerace > 6
 	SET_TEXT_SCALE x_scale[1] y_scale[1]
 
 	IF position_mtbikerace = 1 
-		DISPLAY_TEXT x_pos[1] y_pos[1] ST
+		$race_text_to_use = &ST
+	ELSE
+		IF position_mtbikerace = 2 
+			$race_text_to_use = &ND
+		ELSE
+			IF position_mtbikerace = 3 
+				$race_text_to_use = &RD
+			ELSE
+				$race_text_to_use = &TH
+			ENDIF
+		ENDIF
 	ENDIF
-
-	IF position_mtbikerace = 2 
-		DISPLAY_TEXT x_pos[1] y_pos[1] ND
-	ENDIF
-
-	IF position_mtbikerace = 3 
-		DISPLAY_TEXT x_pos[1] y_pos[1] RD
-	ENDIF
-
-	IF position_mtbikerace > 3 
-		DISPLAY_TEXT x_pos[1] y_pos[1] TH
-	ENDIF
-
+		DISPLAY_TEXT x_pos[1] y_pos[1] $race_text_to_use
 
 	IF position_mtbikerace <= 2
 		set_opponents_speed = opponents_speed_fast 	
@@ -1815,10 +1805,11 @@ IF race_flag_mtbikerace > 6
 	SET_TEXT_CENTRE ON 
 	SET_TEXT_SCALE x_scale[4] y_scale[4]
 	IF seconds > 9
-		DISPLAY_TEXT_WITH_2_NUMBERS x_pos[4] y_pos[4] TIME mins seconds
+		$race_text_to_use = &TIME
 	ELSE
-		DISPLAY_TEXT_WITH_2_NUMBERS x_pos[4] y_pos[4] TIME_0 mins seconds
+		$race_text_to_use = &TIME_0
 	ENDIF
+		DISPLAY_TEXT_WITH_2_NUMBERS x_pos[4] y_pos[4] $race_text_to_use mins seconds
 
 ENDIF
 
@@ -1937,7 +1928,6 @@ passed_a_checkpoint_mtbikerace:
 					
 	IF mtbikeracer[a] = scplayer
 		ADD_ONE_OFF_SOUND 0.0 0.0 0.0 SOUND_PART_MISSION_COMPLETE
-		REMOVE_BLIP first_blip_mtbikerace
 	ENDIF
 		
 	++ cpcounter_mtbikerace[a]
@@ -2045,36 +2035,31 @@ passed_a_checkpoint_mtbikerace:
 		second_cp_mtbikeracey = checkpoints_mtbike_y[temp_int_mtbikerace]
 		second_cp_mtbikeracez = checkpoints_mtbike_z[temp_int_mtbikerace]
 		
-		ADD_BLIP_FOR_COORD racer_cp_x_mtbikerace[a] racer_cp_y_mtbikerace[a] racer_cp_z_mtbikerace[a] first_blip_mtbikerace
-		CHANGE_BLIP_COLOUR first_blip_mtbikerace RED
-		CHANGE_BLIP_DISPLAY first_blip_mtbikerace BLIP_ONLY
-		CHANGE_BLIP_SCALE first_blip_mtbikerace 3
-		IF race_flag_mtbikerace = 1 //MAKE THE SCRIPT COMPILE
-			CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_mtbikerace[a] racer_cp_y_mtbikerace[a] racer_cp_z_mtbikerace[a] second_cp_mtbikeracex second_cp_mtbikeracey second_cp_mtbikeracez 6.0 cp_marker_mtbikerace
-		ENDIF
+		//IF race_flag_mtbikerace = 1 //MAKE THE SCRIPT COMPILE
+		//	CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_mtbikerace[a] racer_cp_y_mtbikerace[a] racer_cp_z_mtbikerace[a] second_cp_mtbikeracex second_cp_mtbikeracey second_cp_mtbikeracez 6.0 cp_marker_mtbikerace
+		//ENDIF
 		DELETE_CHECKPOINT cp_marker_mtbikerace
 
 		IF cpcounter_mtbikerace[a] < total_checkpoints_mtbike_mtbikerace_minus_1
+
 			LVAR_INT cp_marker_mtbikerace
 			CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_mtbikerace[a] racer_cp_y_mtbikerace[a] racer_cp_z_mtbikerace[a] second_cp_mtbikeracex second_cp_mtbikeracey second_cp_mtbikeracez 6.0 cp_marker_mtbikerace
+
+			GOSUB mtbike_add_second_blip // FIXEDGROVE: added blip for checkpoint ahead
 		ELSE
 			CREATE_CHECKPOINT CHECKPOINT_ENDTUBE racer_cp_x_mtbikerace[a] racer_cp_y_mtbikerace[a] racer_cp_z_mtbikerace[a] second_cp_mtbikeracex second_cp_mtbikeracey second_cp_mtbikeracez 6.0 cp_marker_mtbikerace
 		ENDIF
+		// FIXEDGROVE: START - moved this after the second blip to appear over it
+		i = a
+		GOSUB mtbike_add_first_blip
+		// FIXEDGROVE: END
 
 	
 		IF cpcounter_mtbikerace[a] = 3
 			MARK_CHAR_AS_NO_LONGER_NEEDED flag_girl_mtbikerace
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_mtbikerace[0]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_mtbikerace[1]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_mtbikerace[2]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_mtbikerace[3]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_mtbikerace[4]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_mtbikerace[5]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_mtbikerace[6]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_mtbikerace[7]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_mtbikerace[8]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_mtbikerace[9]
-			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_mtbikerace[10]
+		REPEAT 11 i
+			MARK_CHAR_AS_NO_LONGER_NEEDED spectator_mtbikerace[i]
+		ENDREPEAT
 		ENDIF
 	ELSE
 		
@@ -2151,6 +2136,35 @@ passed_a_checkpoint_mtbikerace:
 	ENDIF
 
 GOTO exit_locate_loop_mtbikerace
+
+mtbike_add_first_blip:
+	REMOVE_BLIP first_blip_mtbikerace
+	ADD_BLIP_FOR_COORD racer_cp_x_mtbikerace[i] racer_cp_y_mtbikerace[i] racer_cp_z_mtbikerace[i] first_blip_mtbikerace
+	CHANGE_BLIP_COLOUR first_blip_mtbikerace RED
+	CHANGE_BLIP_DISPLAY first_blip_mtbikerace BLIP_ONLY
+	CHANGE_BLIP_SCALE first_blip_mtbikerace 3
+RETURN
+
+mtbike_add_second_blip:
+	REMOVE_BLIP second_blip_mtbikerace
+	ADD_BLIP_FOR_COORD second_cp_mtbikeracex second_cp_mtbikeracey second_cp_mtbikeracez second_blip_mtbikerace
+	CHANGE_BLIP_COLOUR second_blip_mtbikerace RED
+	CHANGE_BLIP_DISPLAY second_blip_mtbikerace BLIP_ONLY
+	CHANGE_BLIP_SCALE second_blip_mtbikerace 1
+RETURN
+
+mtbike_add_out_of_car_blip:
+	DELETE_CHECKPOINT cp_marker_mtbikerace
+	IF DOES_BLIP_EXIST first_blip_mtbikerace
+		CHANGE_BLIP_SCALE first_blip_mtbikerace 1
+	ENDIF
+	REMOVE_BLIP	second_blip_mtbikerace // FIXEDGROVE: swapped first_blip_mtbikerace
+	IF NOT IS_CAR_DEAD racers_mtbike[playaz_mtbikerace]
+  		ADD_BLIP_FOR_CAR racers_mtbike[playaz_mtbikerace] second_blip_mtbikerace
+		SET_BLIP_AS_FRIENDLY second_blip_mtbikerace TRUE
+	ENDIF
+	stored_checkpoint_when_not_on_bike = a
+RETURN
 
 mtbikerace_text:
 SET_TEXT_COLOUR 180 180 180 255 
@@ -2359,6 +2373,7 @@ mission_cleanup_mtbikerace:
 	//CLEAR_ONSCREEN_TIMER mtbike_timer
 
 	REMOVE_BLIP	first_blip_mtbikerace
+	REMOVE_BLIP	second_blip_mtbikerace // FIXEDGROVE
 	/*REMOVE_BLIP	racer_blip_mtbikerace[0]
 	REMOVE_BLIP	racer_blip_mtbikerace[1]
 	REMOVE_BLIP	racer_blip_mtbikerace[2]
