@@ -2143,7 +2143,7 @@ mtbike_add_first_blip:
 RETURN
 
 mtbike_add_second_blip:
-	ADD_BLIP_FOR_COORD checkpoints_mtbike_x[temp_int_mtbikerace] checkpoints_mtbike_y[temp_int_mtbikerace] checkpoints_mtbike_z[temp_int_mtbikerace] second_blip_mtbikerace
+	ADD_BLIP_FOR_COORD second_cp_mtbikeracex second_cp_mtbikeracey second_cp_mtbikeracez second_blip_mtbikerace
 	CHANGE_BLIP_COLOUR second_blip_mtbikerace RED
 	CHANGE_BLIP_DISPLAY second_blip_mtbikerace BLIP_ONLY
 	CHANGE_BLIP_SCALE second_blip_mtbikerace 1

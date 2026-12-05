@@ -3142,7 +3142,7 @@ tri_add_first_blip:
 RETURN
 
 tri_add_second_blip:
-	ADD_BLIP_FOR_COORD checkpoints_triathalon_x[temp_int_triathalon] checkpoints_triathalon_y[temp_int_triathalon] checkpoints_triathalon_z[temp_int_triathalon] second_blip_triathalon
+	ADD_BLIP_FOR_COORD second_cp_triathalonx second_cp_triathalony second_cp_triathalonz second_blip_triathalon
 	CHANGE_BLIP_COLOUR second_blip_triathalon RED
 	CHANGE_BLIP_DISPLAY second_blip_triathalon BLIP_ONLY
 	CHANGE_BLIP_SCALE second_blip_triathalon 1
