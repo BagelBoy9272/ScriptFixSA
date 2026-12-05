@@ -1039,10 +1039,9 @@ case CREATE_START_LINE
 					e -= 1
 				ENDIF
 					
-					temp_float =# e
-					temp_float *= car_size_y
-					temp_float *= -1.0
-					y = temp_float
+					y =# e
+					y *= car_size_y
+					y *= -1.0
 
 				if is_car_dead stored_car
 					if show_race_selection = false

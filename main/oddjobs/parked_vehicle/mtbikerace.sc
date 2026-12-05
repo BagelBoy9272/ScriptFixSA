@@ -917,17 +917,16 @@ IF race_flag_mtbikerace = 2
 		e = a
 		IF c = a//IS a AN EVEN NUMBER?
 			x = 2.0
-			temp_float_2 = -3.0
+			temp_float = -3.0
 		ELSE
 			x = -2.0
 			e -= 1
-			temp_float_2 = -1.2
+			temp_float = -1.2
 		ENDIF
 			
 			e *= 4
-			temp_float_1 =# e
-			temp_float_1 *= temp_float_2
-			y = temp_float_1
+			y =# e
+			y *= temp_float
 
 		GET_OFFSET_FROM_CAR_IN_WORLD_COORDS stored_bike_mtbikerace x y z x y z
 		GET_CAR_HEADING	stored_bike_mtbikerace heading_mtbikerace

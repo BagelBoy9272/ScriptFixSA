@@ -1594,9 +1594,8 @@ IF race_flag_triathalon = 2
 		ENDIF
 			
 			e *= 2
-			temp_float =# e
-			temp_float *= -1.0
-			y = temp_float
+			y =# e
+			y *= -1.0
 
 		GET_OFFSET_FROM_CAR_IN_WORLD_COORDS stored_bike_triathalon x y z x y z
 		GET_CAR_HEADING	stored_bike_triathalon heading_triathalon
@@ -1639,9 +1638,8 @@ IF race_flag_triathalon = 2
 					ENDIF
 
 						e *= 2
-						temp_float =# e
-						temp_float *= -1.0
-						y = temp_float
+						y =# e
+						y *= -1.0
 
 					GET_OFFSET_FROM_CAR_IN_WORLD_COORDS stored_bike_triathalon2 x y z x y z
 					CREATE_CAR racers_car_model_triathalon[a] x y -100.00 racers_mtbike[a]
