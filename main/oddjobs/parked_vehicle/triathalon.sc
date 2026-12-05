@@ -2775,6 +2775,8 @@ passed_a_checkpoint_triathalon:
 		//	CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_triathalon[a] racer_cp_y_triathalon[a] racer_cp_z_triathalon[a] second_cp_triathalonx second_cp_triathalony second_cp_triathalonz 6.0 cp_marker_triathalon
 		//ENDIF
 		DELETE_CHECKPOINT cp_marker_triathalon
+		REMOVE_BLIP first_blip_triathalon
+		REMOVE_BLIP second_blip_triathalon // FIXEDGROVE
 
 		IF cpcounter_triathalon[a] < total_checkpoints_triathalon_triathalon_minus_1
 
@@ -3167,6 +3169,8 @@ triathalon_create_checkpoint:
 
 	IF out_of_car_flag_triathalon = 1
 		CLEAR_THIS_PRINT $race_text_to_use
+		REMOVE_BLIP first_blip_triathalon
+		REMOVE_BLIP second_blip_triathalon // FIXEDGROVE
 		racer_cp_y_triathalon[a] -= 1000.0
 		c = 0
 		temp_int_triathalon = total_racers_mtbike - 1

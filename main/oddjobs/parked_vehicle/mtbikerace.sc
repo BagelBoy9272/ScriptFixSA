@@ -1650,6 +1650,7 @@ IF race_flag_mtbikerace > 6
 							IF out_of_car_flag_mtbike = 1
 								CLEAR_THIS_PRINT RACES50
 							   	REMOVE_BLIP	first_blip_mtbikerace
+							   	REMOVE_BLIP	second_blip_mtbikerace // FIXEDGROVE
 								racer_cp_y_mtbikerace[a] -= 1000.0
 								c = 0
 								temp_int_mtbikerace = total_racers_mtbikerace - 1
@@ -2039,6 +2040,8 @@ passed_a_checkpoint_mtbikerace:
 		//	CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_mtbikerace[a] racer_cp_y_mtbikerace[a] racer_cp_z_mtbikerace[a] second_cp_mtbikeracex second_cp_mtbikeracey second_cp_mtbikeracez 6.0 cp_marker_mtbikerace
 		//ENDIF
 		DELETE_CHECKPOINT cp_marker_mtbikerace
+		REMOVE_BLIP first_blip_mtbikerace
+		REMOVE_BLIP second_blip_mtbikerace // FIXEDGROVE
 
 		IF cpcounter_mtbikerace[a] < total_checkpoints_mtbike_mtbikerace_minus_1
 
@@ -2138,7 +2141,6 @@ passed_a_checkpoint_mtbikerace:
 GOTO exit_locate_loop_mtbikerace
 
 mtbike_add_first_blip:
-	REMOVE_BLIP first_blip_mtbikerace
 	ADD_BLIP_FOR_COORD racer_cp_x_mtbikerace[i] racer_cp_y_mtbikerace[i] racer_cp_z_mtbikerace[i] first_blip_mtbikerace
 	CHANGE_BLIP_COLOUR first_blip_mtbikerace RED
 	CHANGE_BLIP_DISPLAY first_blip_mtbikerace BLIP_ONLY
@@ -2146,7 +2148,6 @@ mtbike_add_first_blip:
 RETURN
 
 mtbike_add_second_blip:
-	REMOVE_BLIP second_blip_mtbikerace
 	ADD_BLIP_FOR_COORD second_cp_mtbikeracex second_cp_mtbikeracey second_cp_mtbikeracez second_blip_mtbikerace
 	CHANGE_BLIP_COLOUR second_blip_mtbikerace RED
 	CHANGE_BLIP_DISPLAY second_blip_mtbikerace BLIP_ONLY

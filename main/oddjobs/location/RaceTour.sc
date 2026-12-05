@@ -1442,10 +1442,10 @@ case MAIN_RACE_LOOP_B
 						IF IS_CHAR_IN_CAR scplayer racers_car[playaz]
 							IF out_of_car_flag = 1
 								CLEAR_THIS_PRINT RACES21
-								REMOVE_BLIP	first_blip
-								REMOVE_BLIP	second_blip // FIXEDGROVE
 								racer_cp_z[a] -= 1000.0
 								if interior_race = 0
+									REMOVE_BLIP	first_blip
+									REMOVE_BLIP	second_blip // FIXEDGROVE
 									c = 0
 									temp_int = total_racers - 1
 									WHILE c < temp_int
@@ -1687,6 +1687,7 @@ case MAIN_RACE_LOOP_B
 					if interior_race = 0
 						REPORT_MISSION_AUDIO_EVENT_AT_POSITION 0.0 0.0 0.0 SOUND_PART_MISSION_COMPLETE
 						REMOVE_BLIP first_blip
+						REMOVE_BLIP second_blip // FIXEDGROVE
 					endif
 				ENDIF
 					
@@ -1719,6 +1720,7 @@ case MAIN_RACE_LOOP_B
 							endif
 							DELETE_CHECKPOINT cp_marker
 							REMOVE_BLIP	first_blip
+							REMOVE_BLIP	second_blip // FIXEDGROVE
 							race_flag = FINISH_RACE
 							if show_race_selection = false
 								if position > 0
@@ -1806,6 +1808,8 @@ case MAIN_RACE_LOOP_B
 						//ADD NEXT BLIP AND CHECKPOINT FOR PLAYER
 						if interior_race = 0
 							DELETE_CHECKPOINT cp_marker
+							REMOVE_BLIP first_blip
+							REMOVE_BLIP second_blip // FIXEDGROVE
 						endif	
 						IF cpcounter[a] = total_checkpoints_minus_1
 						AND lap_cpcounter[a] = total_laps_minus_1
@@ -2219,7 +2223,6 @@ endswitch
 GOTO mission_cprace_loop
 
 race_add_first_blip:
-	REMOVE_BLIP first_blip
 	ADD_BLIP_FOR_COORD racer_cp_x[a] racer_cp_y[a] racer_cp_z[a] first_blip
 	CHANGE_BLIP_COLOUR first_blip RED
 	CHANGE_BLIP_DISPLAY first_blip BLIP_ONLY
@@ -2227,7 +2230,6 @@ race_add_first_blip:
 RETURN
 
 race_add_second_blip:
-	REMOVE_BLIP second_blip
 	ADD_BLIP_FOR_COORD checkpoints_x[temp_int]	checkpoints_y[temp_int]	checkpoints_z[temp_int] second_blip
 	CHANGE_BLIP_COLOUR second_blip RED
 	CHANGE_BLIP_DISPLAY second_blip BLIP_ONLY
