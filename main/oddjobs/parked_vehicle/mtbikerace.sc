@@ -1653,8 +1653,6 @@ IF race_flag_mtbikerace > 6
 								racer_cp_y_mtbikerace[a] -= 1000.0
 								c = 0
 								temp_int_mtbikerace = total_racers_mtbikerace - 1
-								i = stored_checkpoint_when_not_on_bike
-								GOSUB mtbike_add_first_blip
 								IF cpcounter_mtbikerace[stored_checkpoint_when_not_on_bike] = total_checkpoints_mtbike_mtbikerace_minus_1
 							   //	AND lap_cpcounter[a] = total_laps_minus_1
 									CREATE_CHECKPOINT CHECKPOINT_ENDTUBE racer_cp_x_mtbikerace[stored_checkpoint_when_not_on_bike] racer_cp_y_mtbikerace[stored_checkpoint_when_not_on_bike] racer_cp_z_mtbikerace[stored_checkpoint_when_not_on_bike] 0.0 0.0 0.0 6.0 cp_marker_mtbikerace
@@ -1669,6 +1667,10 @@ IF race_flag_mtbikerace > 6
 
 									GOSUB mtbike_add_second_blip // FIXEDGROVE: added blip for checkpoint ahead
 								ENDIF
+								// FIXEDGROVE: START - moved this after the second blip to appear over it
+								i = stored_checkpoint_when_not_on_bike
+								GOSUB mtbike_add_first_blip
+								// FIXEDGROVE: END
 								out_of_car_flag_mtbike = 0
 							ENDIF
 
@@ -2033,8 +2035,6 @@ passed_a_checkpoint_mtbikerace:
 		second_cp_mtbikeracey = checkpoints_mtbike_y[temp_int_mtbikerace]
 		second_cp_mtbikeracez = checkpoints_mtbike_z[temp_int_mtbikerace]
 		
-		i = a
-		GOSUB mtbike_add_first_blip
 		//IF race_flag_mtbikerace = 1 //MAKE THE SCRIPT COMPILE
 		//	CREATE_CHECKPOINT CHECKPOINT_TUBE racer_cp_x_mtbikerace[a] racer_cp_y_mtbikerace[a] racer_cp_z_mtbikerace[a] second_cp_mtbikeracex second_cp_mtbikeracey second_cp_mtbikeracez 6.0 cp_marker_mtbikerace
 		//ENDIF
@@ -2049,6 +2049,10 @@ passed_a_checkpoint_mtbikerace:
 		ELSE
 			CREATE_CHECKPOINT CHECKPOINT_ENDTUBE racer_cp_x_mtbikerace[a] racer_cp_y_mtbikerace[a] racer_cp_z_mtbikerace[a] second_cp_mtbikeracex second_cp_mtbikeracey second_cp_mtbikeracez 6.0 cp_marker_mtbikerace
 		ENDIF
+		// FIXEDGROVE: START - moved this after the second blip to appear over it
+		i = a
+		GOSUB mtbike_add_first_blip
+		// FIXEDGROVE: END
 
 	
 		IF cpcounter_mtbikerace[a] = 3
@@ -2135,7 +2139,6 @@ GOTO exit_locate_loop_mtbikerace
 
 mtbike_add_first_blip:
 	REMOVE_BLIP first_blip_mtbikerace
-	REMOVE_BLIP second_blip_mtbikerace
 	ADD_BLIP_FOR_COORD racer_cp_x_mtbikerace[i] racer_cp_y_mtbikerace[i] racer_cp_z_mtbikerace[i] first_blip_mtbikerace
 	CHANGE_BLIP_COLOUR first_blip_mtbikerace RED
 	CHANGE_BLIP_DISPLAY first_blip_mtbikerace BLIP_ONLY
@@ -2143,6 +2146,7 @@ mtbike_add_first_blip:
 RETURN
 
 mtbike_add_second_blip:
+	REMOVE_BLIP second_blip_mtbikerace
 	ADD_BLIP_FOR_COORD second_cp_mtbikeracex second_cp_mtbikeracey second_cp_mtbikeracez second_blip_mtbikerace
 	CHANGE_BLIP_COLOUR second_blip_mtbikerace RED
 	CHANGE_BLIP_DISPLAY second_blip_mtbikerace BLIP_ONLY
